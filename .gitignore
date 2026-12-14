@@ -1,0 +1,42 @@
+# Node dependencies
+**/node_modules/
+
+# Python environments
+**/.venv/
+**/venv/
+.venv/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# AI models
+**/speech_models/
+*.onnx
+
+# Large binaries
+*.exe
+*.dll
+*.pyd
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.tar.bz2
+
+# Build files
+dist/
+build/
+out/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Logs
+*.log
+
+# System files
+.DS_Store

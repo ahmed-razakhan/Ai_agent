@@ -1,0 +1,1713 @@
+"""
+NEXA FAST VOICE ENGINE
+
+Optimizations:
+- Faster Whisper model
+- Faster speech detection
+- Non-blocking short voice replies
+- Faster Windows SAPI speech
+- Lower CPU usage
+- Performance timing logs
+
+Keeps existing:
+- React/Electron connection
+- Ollama integration
+- Desktop automation
+- YouTube commands
+- File operations
+- Voice interruption
+- STOP commands
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import queue
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+
+from collections import deque
+from pathlib import Path
+
+import comtypes
+import comtypes.client
+
+import numpy as np
+import requests
+import sounddevice as sd
+
+from faster_whisper import WhisperModel
+from actions import ActionRouter
+
+
+# =====================================================
+# CONFIGURATION
+# =====================================================
+
+ROOT = Path(__file__).resolve().parent.parent
+
+BACKEND = ROOT / "backend"
+
+API = "http://127.0.0.1:3002/api/chat/stream"
+
+RATE = 16000
+
+BLOCK = 1600
+
+
+# SPEECH RECOGNITION
+#
+# base.en = faster, reasonable accuracy
+# tiny.en = fastest, lower accuracy
+# small.en = slower, generally better accuracy
+
+WHISPER = (
+    os.environ.get(
+        "NEXA_WHISPER_MODEL",
+        "base.en"
+    ).strip()
+    or "base.en"
+)
+
+
+# Shorter wait after speaking
+
+SILENCE_SECONDS = 0.62
+
+
+# Windows voice speed
+
+SAPI_RATE = 3
+
+
+# =====================================================
+# QUEUES AND THREADS
+# =====================================================
+
+TEXT_QUESTIONS = queue.Queue()
+
+SHORT_SPEECH = queue.Queue()
+
+SHORT_SPEECH_BUSY = threading.Event()
+
+SHORT_SPEECH_END = [0.0]
+
+SHORT_SPEECH_LOCK = threading.Lock()
+
+SHORT_SPEECH_THREAD = None
+
+
+STOP_SESSION = "__NEXA_STOP_SESSION__"
+
+
+SHORT_STOP_WORDS = {
+    "stop",
+    "stop here",
+    "stop now",
+    "stop talking",
+    "stop speaking",
+    "stop it",
+    "please stop",
+    "please stop here",
+    "okay stop",
+    "okay stop here",
+    "ok stop",
+    "ok stop here",
+    "be quiet",
+}
+
+
+# =====================================================
+# TEXT INPUT FROM REACT
+# =====================================================
+
+def read_typed_questions():
+
+    for line in sys.stdin:
+
+        message = line.strip()
+
+        if message:
+
+            TEXT_QUESTIONS.put(message)
+
+
+def queued_text():
+
+    try:
+
+        message = TEXT_QUESTIONS.get_nowait()
+
+    except queue.Empty:
+
+        return ""
+
+    print(
+        "YOU:",
+        message,
+        flush=True
+    )
+
+    return message
+
+
+threading.Thread(
+    target=read_typed_questions,
+    daemon=True
+).start()
+
+
+# =====================================================
+# STATUS UPDATES
+# =====================================================
+
+_last_state = None
+
+_state_lock = threading.Lock()
+
+
+def status(value):
+
+    global _last_state
+
+    with _state_lock:
+
+        if value != _last_state:
+
+            _last_state = value
+
+            print(
+                "[STATE]",
+                value,
+                flush=True
+            )
+
+
+# =====================================================
+# HELPERS
+# =====================================================
+
+def norm(text):
+
+    return " ".join(
+        re.sub(
+            r"[^a-z0-9 ]",
+            " ",
+            text.lower()
+        ).split()
+    )
+
+
+def energy(audio):
+
+    if not len(audio):
+        return 0.0
+
+    return float(
+        np.sqrt(
+            np.mean(audio * audio)
+        )
+    )
+
+
+# =====================================================
+# FAST VOICE OUTPUT WORKER
+# =====================================================
+
+def _short_speech_worker():
+
+    comtypes.CoInitialize()
+
+    try:
+
+        voice = comtypes.client.CreateObject(
+            "SAPI.SpVoice"
+        )
+
+        voice.Rate = SAPI_RATE
+
+        while True:
+
+            message = SHORT_SPEECH.get()
+
+            status("SPEAKING")
+
+            try:
+
+                voice.Speak(message)
+
+            except Exception as exc:
+
+                print(
+                    "[ERROR] Voice output:",
+                    exc,
+                    flush=True
+                )
+
+            finally:
+
+                if SHORT_SPEECH.empty():
+
+                    SHORT_SPEECH_END[0] = (
+                        time.monotonic()
+                    )
+
+                    SHORT_SPEECH_BUSY.clear()
+
+                    if _last_state == "SPEAKING":
+
+                        status("LISTENING")
+
+    except Exception as exc:
+
+        SHORT_SPEECH_BUSY.clear()
+
+        print(
+            "[ERROR] Voice initialization:",
+            exc,
+            flush=True
+        )
+
+    finally:
+
+        comtypes.CoUninitialize()
+
+
+# =====================================================
+# SPEAK WITHOUT BLOCKING ACTION EXECUTION
+# =====================================================
+
+def speak_short(text):
+
+    global SHORT_SPEECH_THREAD
+
+    if not text:
+        return
+
+    # Show reply in React immediately.
+
+    print(
+        "NEXA:",
+        text,
+        flush=True
+    )
+
+    SHORT_SPEECH_BUSY.set()
+
+    with SHORT_SPEECH_LOCK:
+
+        if (
+            SHORT_SPEECH_THREAD is None
+            or not SHORT_SPEECH_THREAD.is_alive()
+        ):
+
+            SHORT_SPEECH_THREAD = threading.Thread(
+                target=_short_speech_worker,
+                name="NEXA-Speech",
+                daemon=True
+            )
+
+            SHORT_SPEECH_THREAD.start()
+
+    SHORT_SPEECH.put(str(text))
+
+
+# =====================================================
+# CHECK LOCAL SERVICES
+# =====================================================
+
+def online(url, name=None):
+
+    try:
+
+        response = requests.get(
+            url,
+            timeout=1.5
+        )
+
+        return (
+            response.ok
+            and (
+                name is None
+                or response.json().get("name") == name
+            )
+        )
+
+    except (
+        requests.RequestException,
+        ValueError
+    ):
+
+        return False
+
+
+# =====================================================
+# START BACKGROUND PROCESS
+# =====================================================
+
+def spawn(args, cwd, logfile):
+
+    with (
+        ROOT / logfile
+    ).open(
+        "a",
+        encoding="utf-8"
+    ) as fh:
+
+        subprocess.Popen(
+            args,
+            cwd=str(cwd),
+            stdout=fh,
+            stderr=subprocess.STDOUT,
+            creationflags=getattr(
+                subprocess,
+                "CREATE_NO_WINDOW",
+                0
+            )
+        )
+
+
+def wait_for(test, seconds):
+
+    end = time.monotonic() + seconds
+
+    while time.monotonic() < end:
+
+        if test():
+            return True
+
+        time.sleep(0.4)
+
+    return test()
+
+
+# =====================================================
+# START OLLAMA AND BACKEND IF NEEDED
+# =====================================================
+
+def ensure_services():
+
+    status("STARTING AI")
+
+    ollama_ok = lambda: online(
+        "http://127.0.0.1:11434/api/tags"
+    )
+
+    backend_ok = lambda: online(
+        "http://127.0.0.1:3002/",
+        "NEXA AI"
+    )
+
+    # OLLAMA
+
+    if not ollama_ok():
+
+        exe = shutil.which("ollama")
+
+        if not exe:
+
+            fallback = (
+                Path.home()
+                / "AppData/Local/Programs/Ollama/ollama.exe"
+            )
+
+            if fallback.exists():
+
+                exe = str(fallback)
+
+        if not exe:
+
+            print(
+                "[ERROR] Ollama not found",
+                flush=True
+            )
+
+            return False
+
+        spawn(
+            [exe, "serve"],
+            ROOT,
+            "nexa-ollama.log"
+        )
+
+        if not wait_for(
+            ollama_ok,
+            25
+        ):
+
+            print(
+                "[ERROR] Ollama did not start",
+                flush=True
+            )
+
+            return False
+
+    # NODE BACKEND
+
+    if not backend_ok():
+
+        entry = (
+            "src/server.ts"
+            if (BACKEND / "src/server.ts").is_file()
+            else "server.ts"
+        )
+
+        if not (
+            BACKEND / entry
+        ).is_file():
+
+            print(
+                "[ERROR] Backend server.ts not found",
+                flush=True
+            )
+
+            return False
+
+        tsx = (
+            BACKEND
+            / "node_modules"
+            / ".bin"
+            / "tsx.cmd"
+        )
+
+        if tsx.is_file():
+
+            cmd = [
+                str(tsx),
+                entry
+            ]
+
+        else:
+
+            cmd = [
+                "npx",
+                "--no-install",
+                "tsx",
+                entry
+            ]
+
+        spawn(
+            [
+                "cmd.exe",
+                "/d",
+                "/c",
+                *cmd
+            ],
+            BACKEND,
+            "nexa-backend.log"
+        )
+
+        if not wait_for(
+            backend_ok,
+            45
+        ):
+
+            print(
+                "[ERROR] Backend failed.",
+                flush=True
+            )
+
+            return False
+
+    return True
+
+
+# =====================================================
+# MICROPHONE
+# =====================================================
+
+class Microphone:
+
+    def __init__(self):
+
+        self.items = deque(
+            maxlen=220
+        )
+
+        self.count = 0
+
+        self.lock = threading.Lock()
+
+        self.stream = None
+
+    # -------------------------------------------------
+    # RECEIVE AUDIO
+    # -------------------------------------------------
+
+    def callback(
+        self,
+        audio,
+        frames,
+        clock,
+        flags
+    ):
+
+        with self.lock:
+
+            self.count += 1
+
+            self.items.append(
+                (
+                    self.count,
+                    audio[:, 0].copy()
+                )
+            )
+
+    # -------------------------------------------------
+    # START MICROPHONE
+    # -------------------------------------------------
+
+    def start(self):
+
+        self.stream = sd.InputStream(
+            samplerate=RATE,
+            channels=1,
+            dtype="float32",
+            blocksize=BLOCK,
+            callback=self.callback
+        )
+
+        self.stream.start()
+
+    # -------------------------------------------------
+    # CURRENT AUDIO POSITION
+    # -------------------------------------------------
+
+    def position(self):
+
+        with self.lock:
+
+            return self.count
+
+    # -------------------------------------------------
+    # GET NEW AUDIO
+    # -------------------------------------------------
+
+    def since(self, pos):
+
+        with self.lock:
+
+            return (
+                self.count,
+                [
+                    chunk
+                    for num, chunk in self.items
+                    if num > pos
+                ]
+            )
+
+    # -------------------------------------------------
+    # GET RECENT AUDIO
+    # -------------------------------------------------
+
+    def recent(
+        self,
+        seconds,
+        after=0
+    ):
+
+        count = int(
+            seconds * RATE / BLOCK
+        )
+
+        with self.lock:
+
+            data = [
+                chunk
+                for num, chunk in list(self.items)[-count:]
+                if num > after
+            ]
+
+        if data:
+
+            return np.concatenate(data)
+
+        return np.array(
+            [],
+            dtype=np.float32
+        )
+
+    # -------------------------------------------------
+    # CLOSE MICROPHONE
+    # -------------------------------------------------
+
+    def close(self):
+
+        if self.stream:
+
+            self.stream.stop()
+
+            self.stream.close()
+
+            self.stream = None
+
+
+# =====================================================
+# FAST WHISPER TRANSCRIPTION
+# =====================================================
+
+def transcribe(
+    model,
+    audio,
+    interrupt=False
+):
+
+    # Ignore very short or extremely quiet audio.
+
+    if (
+        len(audio) < RATE * 0.4
+        or energy(audio) < 0.004
+    ):
+
+        return ""
+
+    try:
+
+        segments, _ = model.transcribe(
+            audio.astype(
+                np.float32,
+                copy=False
+            ),
+            language="en",
+            beam_size=1,
+            best_of=1,
+            condition_on_previous_text=False,
+            vad_filter=False,
+            temperature=0,
+            initial_prompt="The assistant is named NEXA."
+        )
+
+        result = []
+
+        for segment in segments:
+
+            if (
+                segment.avg_logprob < -0.85
+                or segment.no_speech_prob > 0.7
+            ):
+
+                continue
+
+            if segment.text.strip():
+
+                result.append(
+                    segment.text.strip()
+                )
+
+        return " ".join(result).strip()
+
+    except Exception as exc:
+
+        print(
+            "[ERROR] Speech recognition:",
+            exc,
+            flush=True
+        )
+
+        return ""
+
+
+# =====================================================
+# FAST LISTENING
+# =====================================================
+
+def listen(mic, model):
+
+    cursor = mic.position()
+
+    history = deque(
+        maxlen=6
+    )
+
+    noise_levels = deque(
+        maxlen=16
+    )
+
+    recorded = []
+
+    began = None
+
+    last_loud = time.monotonic()
+
+    last_level_report = 0.0
+
+    while True:
+
+        # Typed commands take priority.
+
+        typed = queued_text()
+
+        if typed:
+
+            return typed
+
+        # Ignore NEXA's own short speech to avoid echo.
+
+        if (
+            SHORT_SPEECH_BUSY.is_set()
+            or (
+                time.monotonic()
+                - SHORT_SPEECH_END[0]
+            ) < 0.25
+        ):
+
+            cursor = mic.position()
+
+            history.clear()
+
+            time.sleep(0.025)
+
+            continue
+
+        time.sleep(0.025)
+
+        cursor, chunks = mic.since(cursor)
+
+        for chunk in chunks:
+
+            power = energy(chunk)
+
+            now = time.monotonic()
+
+            # React microphone animation.
+
+            if (
+                now - last_level_report
+                > 0.25
+            ):
+
+                print(
+                    "[LEVEL]",
+                    f"{min(1.0, power * 28):.3f}",
+                    flush=True
+                )
+
+                last_level_report = now
+
+            # Lightweight background-noise estimate.
+
+            if len(noise_levels) > 3:
+
+                ordered = sorted(noise_levels)
+
+                floor = ordered[
+                    len(ordered) // 4
+                ]
+
+            else:
+
+                floor = 0.004
+
+            threshold = max(
+                0.006,
+                min(
+                    0.04,
+                    floor * 2.6
+                )
+            )
+
+            # -------------------------------------
+            # DETECT START OF SPEECH
+            # -------------------------------------
+
+            if began is None:
+
+                if (
+                    power > threshold
+                    and len(noise_levels) >= 3
+                ):
+
+                    began = now
+
+                    last_loud = now
+
+                    recorded.extend(history)
+
+                    recorded.append(chunk)
+
+                else:
+
+                    history.append(chunk)
+
+                    noise_levels.append(power)
+
+            # -------------------------------------
+            # RECORD SPEECH
+            # -------------------------------------
+
+            else:
+
+                recorded.append(chunk)
+
+                if power > threshold:
+
+                    last_loud = now
+
+        now = time.monotonic()
+
+        # -----------------------------------------
+        # DETECT END OF SPEECH
+        # -----------------------------------------
+
+        if began is not None:
+
+            if (
+                now - began > 12
+                or now - last_loud > SILENCE_SECONDS
+            ):
+
+                break
+
+    if not recorded:
+
+        return ""
+
+    started = time.perf_counter()
+
+    heard = transcribe(
+        model,
+        np.concatenate(recorded)
+    )
+
+    if heard:
+
+        print(
+            "YOU:",
+            heard,
+            flush=True
+        )
+
+        print(
+            "[SPEED] Speech recognized in %.2fs"
+            % (
+                time.perf_counter()
+                - started
+            ),
+            flush=True
+        )
+
+    return heard
+
+
+# =====================================================
+# STOP COMMANDS
+# =====================================================
+
+def is_stop(text):
+
+    return norm(text) in SHORT_STOP_WORDS
+
+
+def is_close(text):
+
+    return norm(text) in {
+        "nexa stop",
+        "hey nexa stop",
+        "hi nexa stop",
+        "okay nexa stop",
+        "please nexa stop",
+        "stop nexa",
+        "nexa stop now",
+        "nexa stop here",
+        "nexa stop talking",
+        "nexa close",
+        "close nexa",
+        "nexa quit",
+        "quit nexa",
+        "goodbye nexa",
+        "bye nexa",
+        "exit nexa",
+        "nexa go to sleep",
+        "go to sleep nexa",
+        "nexa sleep",
+        "nigza stop",
+        "nixa stop",
+        "neksa stop",
+        "nexta stop",
+    }
+
+
+def strip_name(text):
+
+    return re.sub(
+        (
+            r"^\s*(?:(?:hi|hey|hello)\s+)?"
+            r"(?:nexa|nigza|nixa|neksa|nexta)"
+            r"\b[,!. :]*"
+        ),
+        "",
+        text,
+        flags=re.I
+    ).strip()
+
+
+# =====================================================
+# LOCAL AI ANSWER
+# =====================================================
+
+class Answer:
+
+    def __init__(self, question):
+
+        self.question = question
+
+        self.cancelled = threading.Event()
+
+        self.thread = threading.Thread(
+            target=self.run,
+            daemon=True
+        )
+
+        self.response = None
+
+        self.lock = threading.Lock()
+
+        self.spoken = deque(
+            maxlen=6
+        )
+
+    def start(self):
+
+        self.thread.start()
+
+    # -------------------------------------------------
+    # CANCEL ANSWER
+    # -------------------------------------------------
+
+    def cancel(self):
+
+        self.cancelled.set()
+
+        with self.lock:
+
+            response = self.response
+
+        if response is not None:
+
+            threading.Thread(
+                target=self.close_response,
+                args=(response,),
+                daemon=True
+            ).start()
+
+    @staticmethod
+    def close_response(response):
+
+        try:
+
+            response.close()
+
+        except Exception:
+
+            pass
+
+    # -------------------------------------------------
+    # REJECT SPEAKER ECHO
+    # -------------------------------------------------
+
+    def echo(self, phrase):
+
+        with self.lock:
+
+            recent = norm(
+                " ".join(self.spoken)
+            )
+
+        p = norm(phrase)
+
+        return (
+            len(p) > 9
+            and p in recent
+        )
+
+    # -------------------------------------------------
+    # SPEAK AI RESPONSE
+    # -------------------------------------------------
+
+    def say(self, voice, sentence):
+
+        sentence = re.sub(
+            r"<think>.*?</think>",
+            "",
+            sentence,
+            flags=re.I | re.S
+        )
+
+        sentence = re.sub(
+            r"[*#`_]",
+            "",
+            sentence
+        ).strip()
+
+        if (
+            not sentence
+            or self.cancelled.is_set()
+        ):
+
+            return not self.cancelled.is_set()
+
+        print(
+            "NEXA:",
+            sentence,
+            flush=True
+        )
+
+        status("SPEAKING")
+
+        with self.lock:
+
+            self.spoken.append(sentence)
+
+        voice.Speak(
+            sentence,
+            1
+        )
+
+        while not voice.WaitUntilDone(50):
+
+            if self.cancelled.is_set():
+
+                voice.Speak(
+                    "",
+                    3
+                )
+
+                return False
+
+        return not self.cancelled.is_set()
+
+    # -------------------------------------------------
+    # GENERATE AI RESPONSE
+    # -------------------------------------------------
+
+    def run(self):
+
+        comtypes.CoInitialize()
+
+        voice = None
+
+        try:
+
+            # Prevent overlapping voice responses.
+
+            while (
+                SHORT_SPEECH_BUSY.is_set()
+                and not self.cancelled.is_set()
+            ):
+
+                time.sleep(0.03)
+
+            if self.cancelled.is_set():
+                return
+
+            voice = (
+                comtypes.client.CreateObject(
+                    "SAPI.SpVoice"
+                )
+            )
+
+            voice.Rate = SAPI_RATE
+
+            buffer = ""
+
+            with requests.post(
+                API,
+                json={
+                    "message": self.question
+                },
+                stream=True,
+                timeout=(5, 45)
+            ) as response:
+
+                with self.lock:
+
+                    self.response = response
+
+                response.raise_for_status()
+
+                for line in response.iter_lines(
+                    chunk_size=1,
+                    decode_unicode=True
+                ):
+
+                    if self.cancelled.is_set():
+                        break
+
+                    if not line:
+                        continue
+
+                    try:
+
+                        data = json.loads(
+                            line.removeprefix(
+                                "data: "
+                            )
+                        )
+
+                    except json.JSONDecodeError:
+
+                        continue
+
+                    # ---------------------------------
+                    # STREAM AI WORDS
+                    # ---------------------------------
+
+                    if data.get("type") == "chunk":
+
+                        buffer += data.get(
+                            "text",
+                            ""
+                        )
+
+                        while not self.cancelled.is_set():
+
+                            match = re.search(
+                                r"[.!?](?=\s|$)",
+                                buffer
+                            )
+
+                            if not match:
+                                break
+
+                            sentence = buffer[
+                                :match.end()
+                            ]
+
+                            buffer = buffer[
+                                match.end():
+                            ].lstrip()
+
+                            if not self.say(
+                                voice,
+                                sentence
+                            ):
+
+                                break
+
+                        # Speak sooner instead of
+                        # waiting for 30 words.
+
+                        if len(buffer.split()) >= 18:
+
+                            idx = buffer.rfind(" ")
+
+                            if idx > 0:
+
+                                if not self.say(
+                                    voice,
+                                    buffer[:idx]
+                                ):
+
+                                    break
+
+                                buffer = buffer[
+                                    idx + 1:
+                                ]
+
+                    # ---------------------------------
+                    # STREAM FINISHED
+                    # ---------------------------------
+
+                    elif data.get("type") in (
+                        "done",
+                        "error"
+                    ):
+
+                        if data.get("type") == "error":
+
+                            print(
+                                "[ERROR]",
+                                data.get("message"),
+                                flush=True
+                            )
+
+                        break
+
+                if (
+                    buffer.strip()
+                    and not self.cancelled.is_set()
+                ):
+
+                    self.say(
+                        voice,
+                        buffer
+                    )
+
+        except Exception as exc:
+
+            if not self.cancelled.is_set():
+
+                print(
+                    "[ERROR] AI:",
+                    exc,
+                    flush=True
+                )
+
+                if voice:
+
+                    self.say(
+                        voice,
+                        "Sorry, I could not complete my answer."
+                    )
+
+        finally:
+
+            if (
+                voice
+                and self.cancelled.is_set()
+            ):
+
+                try:
+
+                    voice.Speak(
+                        "",
+                        3
+                    )
+
+                except Exception:
+
+                    pass
+
+            with self.lock:
+
+                self.response = None
+
+            comtypes.CoUninitialize()
+
+
+# =====================================================
+# INTERRUPT AI SPEECH
+# =====================================================
+
+def watch_interrupt(
+    mic,
+    model,
+    job
+):
+
+    beginning = mic.position()
+
+    last = time.monotonic()
+
+    old = ""
+
+    while (
+        job.thread.is_alive()
+        and not job.cancelled.is_set()
+    ):
+
+        # Typed commands interrupt immediately.
+
+        typed = queued_text()
+
+        if typed:
+
+            job.cancel()
+
+            if (
+                is_stop(typed)
+                or is_close(typed)
+            ):
+
+                print(
+                    "[SESSION_STOP] typed stop",
+                    flush=True
+                )
+
+                return STOP_SESSION
+
+            return typed
+
+        time.sleep(0.06)
+
+        # Reduce competing CPU work while
+        # Ollama is generating and speaking.
+
+        if (
+            time.monotonic()
+            - last
+            < 1.5
+        ):
+
+            continue
+
+        last = time.monotonic()
+
+        audio = mic.recent(
+            2.1,
+            after=beginning
+        )
+
+        if (
+            len(audio) < RATE * 0.65
+            or energy(audio) < 0.004
+        ):
+
+            continue
+
+        heard = transcribe(
+            model,
+            audio,
+            interrupt=True
+        )
+
+        if (
+            not heard
+            or norm(heard) == norm(old)
+            or job.echo(heard)
+        ):
+
+            continue
+
+        old = heard
+
+        print(
+            "[MIC]",
+            heard,
+            flush=True
+        )
+
+        if (
+            is_close(heard)
+            or is_stop(heard)
+        ):
+
+            job.cancel()
+
+            print(
+                "[SESSION_STOP] explicit spoken stop",
+                flush=True
+            )
+
+            return STOP_SESSION
+
+        if re.match(
+            r"^\s*(?:hi\s+|hey\s+)?nexa\b",
+            heard,
+            re.I
+        ):
+
+            question = strip_name(
+                heard
+            )
+
+            if len(question.split()) >= 3:
+
+                job.cancel()
+
+                return question
+
+    return ""
+
+
+# =====================================================
+# MAIN NEXA ENGINE
+# =====================================================
+
+def main():
+
+    # Greeting speaks in the background
+    # instead of delaying Whisper startup.
+
+    speak_short(
+        "Hi Ahmed, how are you?"
+    )
+
+    status("LOADING VOICE")
+
+    print(
+        "Loading speech recognition model:",
+        WHISPER,
+        flush=True
+    )
+
+    # -------------------------------------------------
+    # LOAD FASTER WHISPER
+    # -------------------------------------------------
+
+    try:
+
+        model = WhisperModel(
+            WHISPER,
+            device="cpu",
+            compute_type="int8",
+            cpu_threads=min(
+                4,
+                max(
+                    2,
+                    (os.cpu_count() or 4) // 2
+                )
+            ),
+            num_workers=1
+        )
+
+    except Exception as exc:
+
+        print(
+            "[ERROR] Cannot load Whisper:",
+            exc,
+            flush=True
+        )
+
+        status("VOICE ERROR")
+
+        return
+
+    print(
+        "Voice recognition ready.",
+        flush=True
+    )
+
+    # -------------------------------------------------
+    # AUTOMATION
+    # -------------------------------------------------
+
+    actions = ActionRouter()
+
+    # -------------------------------------------------
+    # MICROPHONE
+    # -------------------------------------------------
+
+    mic = Microphone()
+
+    try:
+
+        mic.start()
+
+    except Exception as exc:
+
+        print(
+            "[ERROR] Microphone:",
+            exc,
+            flush=True
+        )
+
+        status("MIC ERROR")
+
+        return
+
+    next_question = ""
+
+    job = None
+
+    print(
+        "NEXA ready. Say STOP or NEXA STOP.",
+        flush=True
+    )
+
+    # -------------------------------------------------
+    # MAIN LOOP
+    # -------------------------------------------------
+
+    try:
+
+        while True:
+
+            if not SHORT_SPEECH_BUSY.is_set():
+
+                status("LISTENING")
+
+            try:
+
+                question = (
+                    next_question
+                    or listen(mic, model)
+                )
+
+            except Exception as exc:
+
+                print(
+                    "[ERROR] Listening interrupted:",
+                    exc,
+                    flush=True
+                )
+
+                status("MIC ERROR")
+
+                time.sleep(0.3)
+
+                try:
+
+                    mic.close()
+
+                    mic = Microphone()
+
+                    mic.start()
+
+                    print(
+                        "Microphone restarted.",
+                        flush=True
+                    )
+
+                except Exception as retry_exc:
+
+                    print(
+                        "[ERROR] Microphone restart:",
+                        retry_exc,
+                        flush=True
+                    )
+
+                    time.sleep(2)
+
+                next_question = ""
+
+                continue
+
+            next_question = ""
+
+            if not question:
+                continue
+
+            # -----------------------------------------
+            # STOP COMMANDS
+            # -----------------------------------------
+
+            if (
+                is_close(question)
+                or is_stop(question)
+            ):
+
+                status("STOPPING")
+
+                print(
+                    "[SESSION_STOP] user requested shutdown",
+                    flush=True
+                )
+
+                break
+
+            question = strip_name(question)
+
+            if not question:
+
+                speak_short(
+                    "Yes Ahmed, I am listening."
+                )
+
+                continue
+
+            # -----------------------------------------
+            # FAST DESKTOP ACTIONS
+            # -----------------------------------------
+
+            started = time.perf_counter()
+
+            action = actions.execute(
+                question
+            )
+
+            if action.handled:
+
+                print(
+                    "[SPEED] Action executed in %.2fs"
+                    % (
+                        time.perf_counter()
+                        - started
+                    ),
+                    flush=True
+                )
+
+                if action.message:
+
+                    speak_short(
+                        action.message
+                    )
+
+                continue
+
+            # -----------------------------------------
+            # START AI ONLY WHEN NEEDED
+            # -----------------------------------------
+
+            if not online(
+                "http://127.0.0.1:3002/",
+                "NEXA AI"
+            ):
+
+                if not ensure_services():
+
+                    status(
+                        "AI OFFLINE - RETRY"
+                    )
+
+                    print(
+                        "[ERROR] AI connection unavailable; "
+                        "NEXA is still listening.",
+                        flush=True
+                    )
+
+                    continue
+
+            # -----------------------------------------
+            # AI RESPONSE
+            # -----------------------------------------
+
+            job = Answer(
+                question
+            )
+
+            status("THINKING")
+
+            job.start()
+
+            next_question = watch_interrupt(
+                mic,
+                model,
+                job
+            )
+
+            if next_question == STOP_SESSION:
+
+                status("STOPPING")
+
+                break
+
+            if job.thread.is_alive():
+
+                job.cancel()
+
+                job.thread.join(
+                    timeout=0.5
+                )
+
+            time.sleep(0.04)
+
+    except KeyboardInterrupt:
+
+        print(
+            "[SESSION_STOP] Keyboard interrupt",
+            flush=True
+        )
+
+    finally:
+
+        if (
+            job
+            and job.thread.is_alive()
+        ):
+
+            job.cancel()
+
+        try:
+
+            mic.close()
+
+        except Exception:
+
+            pass
+
+        status("CLOSED")
+
+
+# =====================================================
+# START
+# =====================================================
+
+if __name__ == "__main__":
+
+    main()

@@ -1,0 +1,351 @@
+.right-panel {
+     position: relative;
+
+     display: flex;
+     flex-direction: column;
+
+     min-width: 0;
+     min-height: 0;
+
+     padding: 23px 12px;
+
+     background: rgba(10, 12, 35, 0.28);
+}
+
+/* ====================================
+   HEADER
+==================================== */
+
+.notification-header {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+
+     gap: 7px;
+}
+
+.notification-header h2 {
+     font-size: 17px;
+
+     margin-top: 9px;
+}
+
+.notification-header>button {
+     border: 0;
+
+     background: transparent;
+
+     color: #a985ff;
+
+     white-space: nowrap;
+
+     font-size: 10px;
+}
+
+.notification-header>button:hover {
+     color: white;
+}
+
+.notification-note {
+     margin: 15px 0;
+
+     color: #838db6;
+
+     font-size: 10px;
+
+     line-height: 1.6;
+}
+
+/* ====================================
+   NOTIFICATION ITEMS
+==================================== */
+
+.notification-items {
+     display: flex;
+     flex-direction: column;
+
+     gap: 9px;
+}
+
+.notification-item {
+     width: 100%;
+
+     min-height: 61px;
+
+     display: flex;
+     align-items: center;
+
+     gap: 11px;
+
+     padding: 10px;
+
+     border-radius: 11px;
+
+     border: 1px solid rgba(135, 119, 212, 0.19);
+
+     background: rgba(28, 29, 71, 0.56);
+
+     color: white;
+
+     text-align: left;
+
+     transition: 0.25s;
+}
+
+.notification-item:hover {
+     background: rgba(58, 42, 123, 0.56);
+
+     border-color: rgba(162, 112, 255, 0.55);
+}
+
+.notification-icon {
+     width: 38px;
+     height: 38px;
+
+     display: grid;
+     place-items: center;
+
+     flex-shrink: 0;
+
+     border-radius: 11px;
+
+     color: white;
+
+     font-size: 23px;
+}
+
+.notification-icon.whatsapp {
+     background: linear-gradient(135deg,
+               #28d75d,
+               #087936);
+}
+
+.notification-icon.instagram {
+     background: linear-gradient(135deg,
+               #ed3eb0,
+               #7b35d9,
+               #ff9b37);
+}
+
+.notification-icon.orders {
+     background: linear-gradient(135deg,
+               #3ea0fa,
+               #2641b1);
+}
+
+.notification-icon.gmail {
+     background: linear-gradient(135deg,
+               #ef4b85,
+               #8237db);
+}
+
+.notification-text {
+     flex: 1;
+
+     min-width: 0;
+}
+
+.notification-text strong {
+     display: block;
+
+     font-size: 11px;
+}
+
+.notification-text small {
+     display: block;
+
+     margin-top: 6px;
+
+     color: #929fc5;
+
+     font-size: 10px;
+}
+
+.notification-arrow {
+     color: #957ecc;
+
+     font-size: 18px;
+}
+
+/* ====================================
+   QUICK ACTIONS
+==================================== */
+
+.panel-divider {
+     height: 1px;
+
+     width: 100%;
+
+     margin: 24px 0;
+
+     background: rgba(137, 117, 218, 0.18);
+}
+
+.quick-actions-header {
+     margin-bottom: 15px;
+}
+
+.quick-actions-header h2 {
+     margin-top: 9px;
+
+     font-size: 16px;
+}
+
+.quick-links {
+     display: grid;
+
+     grid-template-columns: repeat(3, minmax(0, 1fr));
+
+     gap: 7px;
+}
+
+.quick-links button {
+     min-height: 92px;
+
+     display: flex;
+     flex-direction: column;
+
+     align-items: center;
+     justify-content: center;
+
+     gap: 11px;
+
+     padding: 9px 3px;
+
+     border-radius: 12px;
+
+     border: 1px solid rgba(134, 113, 223, 0.25);
+
+     background: rgba(36, 30, 80, 0.55);
+
+     color: #dcdcf4;
+
+     font-size: 10px;
+
+     transition: 0.25s;
+}
+
+.quick-links button:hover {
+     transform: translateY(-3px);
+
+     border-color: #9a6fff;
+}
+
+.quick-links button span {
+     width: 36px;
+     height: 36px;
+
+     display: grid;
+     place-items: center;
+
+     color: white;
+
+     border-radius: 11px;
+
+     font-size: 21px;
+}
+
+.youtube-icon {
+     background: #eb1538;
+}
+
+.whatsapp-icon {
+     background: #10aa5c;
+}
+
+.instagram-icon {
+     background: linear-gradient(135deg,
+               #f9349d,
+               #8b3cf1);
+}
+
+/* ====================================
+   OPEN APPS
+==================================== */
+
+.desktop-apps {
+     display: grid;
+
+     grid-template-columns: repeat(4, minmax(0, 1fr));
+
+     gap: 5px;
+}
+
+.desktop-apps button {
+     min-height: 79px;
+
+     display: flex;
+     flex-direction: column;
+
+     align-items: center;
+     justify-content: center;
+
+     gap: 9px;
+
+     border-radius: 10px;
+
+     border: 1px solid rgba(134, 113, 223, 0.18);
+
+     background: rgba(27, 30, 74, 0.62);
+
+     color: #c6c8e8;
+
+     transition: 0.2s;
+}
+
+.desktop-apps button:hover {
+     background: #342b77;
+
+     border-color: #9a71ef;
+}
+
+.desktop-apps button>span {
+     color: #b67aff;
+
+     font-size: 24px;
+}
+
+.desktop-apps button small {
+     font-size: 9px;
+
+     white-space: nowrap;
+}
+
+.right-panel-footer {
+     margin-top: auto;
+
+     padding-top: 17px;
+
+     color: #747eac;
+
+     border-top: 1px solid rgba(137, 117, 218, 0.13);
+
+     font-size: 10px;
+
+     text-align: center;
+}
+
+@media (max-height: 790px) {
+     .right-panel {
+          padding-top: 15px;
+          padding-bottom: 12px;
+
+          overflow-y: auto;
+     }
+
+     .notification-item {
+          min-height: 51px;
+     }
+
+     .panel-divider {
+          margin: 14px 0;
+     }
+
+     .quick-links button {
+          min-height: 72px;
+     }
+
+     .desktop-apps button {
+          min-height: 65px;
+     }
+}

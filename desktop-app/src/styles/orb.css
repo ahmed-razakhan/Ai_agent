@@ -1,0 +1,423 @@
+/* =========================================
+   NEXA PREMIUM AI ORB
+========================================= */
+
+.orb-container {
+     width: 100%;
+     height: 100%;
+     min-height: 0;
+
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+
+     position: relative;
+     overflow: hidden;
+
+     background: radial-gradient(ellipse at 50% 45%,
+               rgba(106, 34, 194, 0.19),
+               transparent 53%);
+}
+
+/* =========================================
+   TOP LABEL
+========================================= */
+
+.orb-header {
+     width: 100%;
+
+     display: flex;
+     justify-content: space-between;
+
+     gap: 10px;
+
+     padding: 18px 20px 0;
+
+     color: #8b93c0;
+
+     font-size: 10px;
+     letter-spacing: 1px;
+
+     flex-shrink: 0;
+}
+
+.orb-header span:first-child {
+     color: #b787ff;
+}
+
+/* =========================================
+   HEADING
+========================================= */
+
+.orb-introduction {
+     width: 100%;
+     text-align: center;
+
+     padding: 12px 15px 0;
+
+     flex-shrink: 0;
+     z-index: 2;
+}
+
+.orb-introduction h1 {
+     font-size: clamp(21px, 2.3vw, 31px);
+
+     line-height: 1.15;
+     font-weight: 600;
+     letter-spacing: -0.7px;
+}
+
+.orb-introduction h1 em {
+     font-style: normal;
+
+     background: linear-gradient(90deg,
+               #8bd9ff,
+               #b07bff,
+               #ff8bd6);
+
+     -webkit-background-clip: text;
+     background-clip: text;
+
+     color: transparent;
+}
+
+.orb-introduction p {
+     margin-top: 9px;
+
+     color: #939dc2;
+
+     font-size: 12px;
+     line-height: 1.5;
+}
+
+/* =========================================
+   ANIMATED ORB
+========================================= */
+
+.orb-visual {
+     position: relative;
+
+     width: min(340px, 42vh, 92%);
+     height: auto;
+     aspect-ratio: 1;
+
+     flex: 0 1 auto;
+     min-height: 0;
+
+     display: flex;
+     align-items: center;
+     justify-content: center;
+
+     margin: auto 0;
+
+     isolation: isolate;
+}
+
+.orb-background-glow {
+     position: absolute;
+
+     width: 67%;
+     height: 67%;
+
+     border-radius: 50%;
+
+     background: radial-gradient(circle,
+               rgba(143, 62, 255, 0.3),
+               rgba(85, 35, 192, 0.12),
+               transparent 73%);
+
+     filter: blur(27px);
+
+     animation: backgroundGlow 3.5s infinite alternate;
+}
+
+@keyframes backgroundGlow {
+     from {
+          opacity: 0.5;
+          transform: scale(0.93);
+     }
+
+     to {
+          opacity: 1;
+          transform: scale(1.1);
+     }
+}
+
+.orb-svg {
+     width: 100%;
+     height: 100%;
+
+     overflow: visible;
+
+     filter: drop-shadow(0 0 17px rgba(130, 56, 255, 0.35));
+
+     transition: transform 0.15s ease-out;
+}
+
+.orb-text text:first-child {
+     filter: drop-shadow(0 0 12px rgba(170, 95, 255, 0.8));
+}
+
+/* =========================================
+   VOICE WAVEFORM
+========================================= */
+
+.voice-waveform {
+     position: absolute;
+
+     bottom: 2%;
+     left: 50%;
+
+     transform: translateX(-50%);
+
+     display: flex;
+     align-items: center;
+     justify-content: center;
+
+     gap: 3px;
+
+     width: 70%;
+     height: 35px;
+}
+
+.voice-waveform span {
+     width: 3px;
+     min-height: 4px;
+
+     border-radius: 8px;
+
+     background: linear-gradient(180deg,
+               #cf6aff,
+               #4ec9ff);
+
+     box-shadow: 0 0 8px #527bff;
+
+     transition: height 0.2s ease;
+}
+
+/* =========================================
+   LISTENING STATUS
+========================================= */
+
+.orb-current-status {
+     display: flex;
+     justify-content: center;
+
+     width: 100%;
+
+     margin: 5px 0 13px;
+
+     flex-shrink: 0;
+}
+
+/* =========================================
+   START / STOP / PAUSE BUTTONS
+========================================= */
+
+.voice-controls {
+     width: 100%;
+
+     display: flex;
+     align-items: center;
+     justify-content: center;
+
+     gap: 12px;
+
+     margin: 0 0 14px;
+
+     padding: 0 10px;
+
+     flex-shrink: 0;
+}
+
+.voice-control {
+     min-width: 80px;
+     width: 105px;
+     height: 65px;
+
+     display: flex;
+     flex-direction: column;
+
+     align-items: center;
+     justify-content: center;
+
+     gap: 7px;
+
+     padding: 8px;
+
+     border-radius: 15px;
+
+     border: 1px solid rgba(149,
+               127,
+               241,
+               0.24);
+
+     background: linear-gradient(145deg,
+               rgba(36, 29, 82, 0.85),
+               rgba(14, 17, 47, 0.85));
+
+     color: #d6d5f5;
+
+     font-size: 11px;
+
+     transition: 0.25s;
+}
+
+.voice-control:hover {
+     transform: translateY(-3px);
+     border-color: #a170ff;
+}
+
+.control-icon {
+     font-size: 22px;
+     line-height: 1;
+}
+
+/* START BUTTON */
+
+.start-control {
+     background: linear-gradient(135deg,
+               rgba(121, 43, 207, 0.6),
+               rgba(51, 38, 152, 0.65));
+
+     border-color: #a55bff;
+
+     box-shadow: 0 0 20px rgba(139,
+               42,
+               245,
+               0.2);
+}
+
+/* STOP BUTTON */
+
+.stop-control {
+     border-color: rgba(248,
+               70,
+               130,
+               0.55);
+
+     background: rgba(130,
+               22,
+               68,
+               0.35);
+
+     color: #ff9bba;
+}
+
+.stop-control:hover {
+     background: rgba(172,
+               28,
+               89,
+               0.55);
+}
+
+/* PAUSE BUTTON */
+
+.mute-control {
+     border-color: rgba(92,
+               145,
+               255,
+               0.45);
+
+     color: #c4d7ff;
+}
+
+/* =========================================
+   BOTTOM HINT
+========================================= */
+
+.orb-bottom-hint {
+     width: 100%;
+
+     margin-bottom: 12px;
+
+     text-align: center;
+
+     color: #858bb3;
+
+     font-size: 9px;
+     letter-spacing: 1px;
+
+     flex-shrink: 0;
+}
+
+/* =========================================
+   SMALL LAPTOP SCREENS
+========================================= */
+
+@media (max-height: 800px) {
+     .orb-header {
+          padding-top: 12px;
+     }
+
+     .orb-introduction {
+          padding-top: 8px;
+     }
+
+     .orb-introduction h1 {
+          font-size: 24px;
+     }
+
+     .orb-introduction p {
+          margin-top: 6px;
+          font-size: 11px;
+     }
+
+     .orb-visual {
+          width: min(290px, 36vh, 90%);
+     }
+
+     .voice-control {
+          height: 56px;
+     }
+
+     .orb-current-status {
+          margin-bottom: 8px;
+     }
+
+     .voice-controls {
+          margin-bottom: 8px;
+     }
+
+     .orb-bottom-hint {
+          margin-bottom: 8px;
+     }
+}
+
+@media (max-height: 650px) {
+     .orb-visual {
+          width: min(225px, 31vh, 85%);
+     }
+
+     .orb-introduction h1 {
+          font-size: 20px;
+     }
+
+     .voice-control {
+          height: 48px;
+          width: 85px;
+     }
+
+     .control-icon {
+          font-size: 17px;
+     }
+}
+
+/* =========================================
+   NARROW WINDOWS
+========================================= */
+
+@media (max-width: 1100px) {
+     .orb-header {
+          padding-left: 12px;
+          padding-right: 12px;
+     }
+
+     .voice-controls {
+          gap: 7px;
+     }
+
+     .voice-control {
+          min-width: 72px;
+     }
+}

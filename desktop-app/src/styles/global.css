@@ -1,0 +1,917 @@
+:root {
+     font-family: "Segoe UI", Arial, sans-serif;
+
+     color: #f3f0ff;
+
+     background: transparent;
+
+     font-synthesis: none;
+
+     -webkit-font-smoothing: antialiased;
+}
+
+* {
+     margin: 0;
+     padding: 0;
+     box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+     width: 100%;
+     height: 100%;
+     overflow: hidden;
+}
+
+body {
+     background: transparent;
+     user-select: none;
+}
+
+button,
+input {
+     font: inherit;
+}
+
+button {
+     cursor: pointer;
+}
+
+button:disabled {
+     opacity: 0.5;
+     cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+     outline: 2px solid #ae7fff;
+     outline-offset: 3px;
+}
+
+input {
+     user-select: text;
+}
+
+/* ====================================
+   MAIN APPLICATION
+==================================== */
+
+.nexa-root {
+     width: 100%;
+     height: 100%;
+
+     padding: 8px;
+
+     background: transparent;
+}
+
+.nexa-window {
+     width: 100%;
+     height: 100%;
+
+     display: flex;
+     flex-direction: column;
+
+     overflow: hidden;
+
+     border-radius: 24px;
+
+     border: 1px solid rgba(164, 113, 255, 0.65);
+
+     background:
+          radial-gradient(ellipse at 42% 48%,
+               rgba(78, 38, 164, 0.15),
+               transparent 43%),
+          radial-gradient(ellipse at 98% 20%,
+               rgba(88, 35, 170, 0.2),
+               transparent 35%),
+          linear-gradient(135deg,
+               #10132e,
+               #090b1e 55%,
+               #17112f);
+
+     box-shadow:
+          0 0 32px rgba(101, 49, 255, 0.18),
+          inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+/* ====================================
+   HEADER
+==================================== */
+
+.nexa-header {
+     height: 82px;
+     min-height: 82px;
+
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+
+     gap: 15px;
+
+     padding: 0 23px;
+
+     border-bottom: 1px solid rgba(153, 129, 255, 0.15);
+
+     background: rgba(8, 11, 32, 0.38);
+
+     -webkit-app-region: drag;
+}
+
+.nexa-header button,
+.header-brand,
+.header-navigation,
+.header-right {
+     -webkit-app-region: no-drag;
+}
+
+.header-brand {
+     display: flex;
+     align-items: center;
+
+     gap: 13px;
+
+     min-width: 190px;
+}
+
+.brand-logo {
+     width: 42px;
+     height: 42px;
+
+     display: flex;
+     align-items: center;
+     justify-content: center;
+
+     border-radius: 50%;
+
+     color: white;
+
+     font-size: 27px;
+
+     background:
+          radial-gradient(circle,
+               #a044ed,
+               #351464 65%,
+               #171a4b);
+
+     border: 1px solid #a16aff;
+
+     box-shadow:
+          0 0 20px rgba(158, 63, 255, 0.55),
+          inset 0 0 15px rgba(255, 255, 255, 0.1);
+}
+
+.header-brand strong {
+     display: block;
+
+     font-size: 23px;
+     font-weight: 700;
+
+     letter-spacing: 2px;
+}
+
+.header-brand small {
+     display: block;
+
+     color: #929cbe;
+
+     margin-top: 5px;
+
+     font-size: 9px;
+
+     letter-spacing: 1.5px;
+}
+
+.header-navigation {
+     display: flex;
+
+     gap: 8px;
+}
+
+.header-navigation button {
+     min-width: 69px;
+
+     padding: 12px 15px;
+
+     border-radius: 12px;
+
+     border: 1px solid transparent;
+
+     background: transparent;
+
+     color: #a4acd0;
+
+     font-size: 12px;
+
+     transition: 0.25s;
+}
+
+.header-navigation button:hover {
+     color: white;
+
+     background: rgba(91, 63, 177, 0.25);
+}
+
+.header-navigation button.active {
+     color: white;
+
+     background:
+          linear-gradient(140deg,
+               rgba(100, 59, 228, 0.55),
+               rgba(25, 43, 132, 0.6));
+
+     border-color: #7652e8;
+
+     box-shadow:
+          0 0 18px rgba(87, 56, 221, 0.18);
+}
+
+.header-right {
+     display: flex;
+     align-items: center;
+
+     gap: 10px;
+}
+
+.header-clock {
+     margin-right: 8px;
+
+     text-align: right;
+}
+
+.header-clock strong {
+     display: block;
+
+     font-size: 14px;
+}
+
+.header-clock small {
+     display: block;
+
+     margin-top: 4px;
+
+     color: #8992b4;
+
+     font-size: 10px;
+}
+
+.window-btn {
+     width: 34px;
+     height: 34px;
+
+     border: 1px solid rgba(136, 111, 220, 0.2);
+
+     border-radius: 9px;
+
+     background: rgba(29, 32, 73, 0.75);
+
+     color: white;
+
+     font-size: 22px;
+
+     transition: 0.2s;
+}
+
+.window-btn:hover {
+     background: #573681;
+}
+
+/* ====================================
+   MAIN GRID
+==================================== */
+
+.nexa-layout {
+     flex: 1;
+
+     min-height: 0;
+
+     display: grid;
+
+     grid-template-columns:
+          175px minmax(280px, 1fr) minmax(285px, 330px) minmax(215px, 245px);
+}
+
+/* ====================================
+   SIDEBAR
+==================================== */
+
+.sidebar {
+     display: flex;
+     flex-direction: column;
+
+     min-height: 0;
+
+     padding: 29px 13px 17px;
+
+     border-right: 1px solid rgba(139, 126, 213, 0.14);
+}
+
+.sidebar-label,
+.section-label {
+     color: #8891bb;
+
+     font-size: 10px;
+
+     font-weight: 700;
+
+     letter-spacing: 1.8px;
+}
+
+.sidebar-label {
+     padding-left: 16px;
+
+     margin-bottom: 17px;
+}
+
+.sidebar-links {
+     display: flex;
+     flex-direction: column;
+
+     gap: 7px;
+}
+
+.sidebar-links button {
+     width: 100%;
+     min-height: 45px;
+
+     display: flex;
+     align-items: center;
+
+     gap: 13px;
+
+     text-align: left;
+
+     padding: 0 15px;
+
+     border-radius: 12px;
+
+     border: 1px solid transparent;
+
+     background: transparent;
+
+     color: #aeb6d6;
+
+     font-size: 12px;
+
+     transition: 0.25s;
+}
+
+.sidebar-links button:hover {
+     color: white;
+
+     background: rgba(88, 56, 166, 0.27);
+}
+
+.sidebar-links button.selected {
+     background:
+          linear-gradient(120deg,
+               rgba(113, 56, 213, 0.53),
+               rgba(48, 44, 141, 0.45));
+
+     border-color: #7a4eff;
+
+     color: white;
+
+     box-shadow:
+          0 0 18px rgba(97, 49, 215, 0.18);
+}
+
+.sidebar-icon {
+     width: 20px;
+
+     font-size: 19px;
+
+     text-align: center;
+}
+
+.sidebar-footer {
+     margin-top: auto;
+
+     padding: 17px 12px;
+
+     border-radius: 15px;
+
+     background:
+          linear-gradient(150deg,
+               rgba(75, 39, 151, 0.26),
+               rgba(18, 21, 60, 0.75));
+
+     border: 1px solid rgba(144, 98, 231, 0.22);
+}
+
+.sidebar-mini-orb {
+     width: 30px;
+     height: 30px;
+
+     border-radius: 50%;
+
+     display: grid;
+     place-items: center;
+
+     font-size: 21px;
+
+     margin-bottom: 14px;
+
+     background: linear-gradient(135deg,
+               #bd44fa,
+               #356dff);
+
+     box-shadow: 0 0 18px rgba(154, 60, 255, 0.5);
+}
+
+.sidebar-footer strong {
+     font-size: 16px;
+
+     line-height: 1.4;
+}
+
+.sidebar-footer p {
+     color: #8f99c2;
+
+     font-size: 11px;
+
+     line-height: 1.6;
+
+     margin: 12px 0;
+}
+
+.sidebar-footer>span {
+     display: block;
+
+     border-top: 1px solid rgba(145, 123, 228, 0.14);
+
+     padding-top: 12px;
+
+     color: #bcaeff;
+
+     font-size: 10px;
+}
+
+/* ====================================
+   CENTER
+==================================== */
+
+.center-panel {
+     position: relative;
+
+     min-width: 0;
+
+     overflow: hidden;
+
+     border-right: 1px solid rgba(139, 126, 213, 0.14);
+}
+
+/* ====================================
+   FOOTER
+==================================== */
+
+.nexa-footer {
+     height: 35px;
+
+     min-height: 35px;
+
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+
+     padding: 0 22px;
+
+     border-top: 1px solid rgba(139, 126, 213, 0.14);
+
+     color: #7c85aa;
+
+     font-size: 9px;
+
+     letter-spacing: 1.3px;
+
+     font-weight: 600;
+}
+
+.nexa-footer>div {
+     display: flex;
+     align-items: center;
+
+     gap: 9px;
+}
+
+.footer-dot {
+     height: 7px;
+     width: 7px;
+
+     border-radius: 50%;
+
+     background: #45e6c0;
+
+     box-shadow: 0 0 12px #45e6c0;
+}
+
+/* ====================================
+   STATUS
+==================================== */
+
+.status-indicator {
+     display: inline-flex;
+     align-items: center;
+
+     gap: 10px;
+
+     padding: 11px 24px;
+
+     border-radius: 30px;
+
+     background: rgba(17, 20, 49, 0.85);
+
+     border: 1px solid rgba(146, 119, 246, 0.28);
+
+     color: #e8e8ff;
+
+     font-size: 12px;
+}
+
+.status-indicator.compact {
+     padding: 0;
+
+     border: 0;
+
+     background: none;
+
+     font-size: 10px;
+}
+
+.status-dot {
+     width: 8px;
+     height: 8px;
+
+     border-radius: 50%;
+
+     background: #a46bff;
+
+     box-shadow: 0 0 12px #a46bff;
+}
+
+.status-indicator.listening .status-dot {
+     background: #31d5ff;
+     box-shadow: 0 0 12px #31d5ff;
+}
+
+.status-indicator.speaking .status-dot {
+     background: #ff63bc;
+     box-shadow: 0 0 12px #ff63bc;
+}
+
+.status-indicator.thinking .status-dot {
+     background: #bd79ff;
+     box-shadow: 0 0 12px #bd79ff;
+
+     animation: statusPulse 1s infinite alternate;
+}
+
+.status-indicator.error .status-dot {
+     background: #ff577e;
+}
+
+@keyframes statusPulse {
+     from {
+          opacity: 0.4;
+     }
+
+     to {
+          opacity: 1;
+     }
+}
+
+/* ====================================
+   WORKSPACE
+==================================== */
+
+.workspace-page {
+     padding: 46px 26px;
+
+     height: 100%;
+
+     overflow-y: auto;
+}
+
+.workspace-label {
+     color: #bb8aff;
+
+     font-size: 11px;
+
+     letter-spacing: 2px;
+}
+
+.workspace-page h1 {
+     font-size: 36px;
+
+     margin: 24px 0 10px;
+}
+
+.workspace-page>p {
+     color: #969ec3;
+
+     font-size: 13px;
+
+     line-height: 1.7;
+}
+
+.workspace-grid {
+     display: grid;
+
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+
+     gap: 12px;
+
+     margin-top: 30px;
+}
+
+.workspace-card {
+     min-height: 135px;
+
+     display: flex;
+     flex-direction: column;
+     align-items: flex-start;
+     justify-content: space-between;
+
+     text-align: left;
+
+     padding: 17px;
+
+     color: white;
+
+     background:
+          linear-gradient(150deg,
+               rgba(54, 37, 120, 0.6),
+               rgba(14, 18, 50, 0.75));
+
+     border: 1px solid rgba(154, 112, 255, 0.26);
+
+     border-radius: 16px;
+
+     transition: 0.25s;
+}
+
+.workspace-card:hover {
+     transform: translateY(-3px);
+
+     border-color: #a56dff;
+}
+
+.workspace-card-icon {
+     width: 35px;
+     height: 35px;
+
+     display: grid;
+     place-items: center;
+
+     background: #54347b;
+
+     border-radius: 11px;
+}
+
+.workspace-card strong {
+     font-size: 13px;
+}
+
+.workspace-card small {
+     color: #929ac5;
+
+     font-size: 10px;
+}
+
+.workspace-back {
+     margin-top: 30px;
+
+     background: transparent;
+
+     border: 0;
+
+     color: #bf9dff;
+
+     font-size: 12px;
+}
+
+.workspace-placeholder {
+     margin-top: 35px;
+
+     padding: 30px;
+
+     text-align: center;
+
+     border-radius: 17px;
+
+     border: 1px dashed #5d5087;
+
+     background: rgba(30, 25, 70, 0.45);
+}
+
+.workspace-placeholder>span {
+     color: #be8bff;
+
+     font-size: 30px;
+}
+
+.workspace-placeholder h3 {
+     margin: 13px 0;
+}
+
+.workspace-placeholder p {
+     color: #969ec3;
+
+     line-height: 1.6;
+
+     font-size: 12px;
+}
+
+.workspace-placeholder small {
+     display: block;
+
+     margin-top: 14px;
+
+     color: #c0a8ff;
+}
+
+.settings-grid {
+     display: grid;
+
+     gap: 12px;
+
+     margin-top: 30px;
+}
+
+.settings-grid>div {
+     padding: 16px;
+
+     border-radius: 12px;
+
+     border: 1px solid rgba(150, 105, 246, 0.25);
+
+     background: rgba(45, 34, 98, 0.4);
+}
+
+.settings-grid span {
+     display: block;
+
+     color: #949cc1;
+
+     margin-bottom: 7px;
+
+     font-size: 11px;
+}
+
+.settings-grid strong {
+     font-size: 12px;
+}
+
+/* ====================================
+   TOAST
+==================================== */
+
+.nexa-toast {
+     position: absolute;
+
+     bottom: 45px;
+     left: 50%;
+
+     transform: translateX(-50%);
+
+     display: flex;
+     align-items: center;
+
+     gap: 13px;
+
+     max-width: 85%;
+     min-width: 280px;
+
+     padding: 14px 17px;
+
+     border-radius: 14px;
+
+     background: rgba(28, 25, 61, 0.97);
+
+     border: 1px solid #7953bf;
+
+     box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6);
+
+     z-index: 100;
+}
+
+.nexa-toast>span {
+     color: #b87cff;
+}
+
+.nexa-toast p {
+     flex: 1;
+
+     color: white;
+
+     font-size: 12px;
+}
+
+.nexa-toast button {
+     border: none;
+
+     background: none;
+
+     color: white;
+
+     font-size: 20px;
+}
+
+/* ====================================
+   RESPONSIVE
+==================================== */
+
+@media (max-width: 1300px) {
+     .nexa-layout {
+          grid-template-columns:
+               155px minmax(250px, 1fr) minmax(275px, 325px) minmax(205px, 225px);
+     }
+
+     .sidebar {
+          padding-left: 9px;
+          padding-right: 9px;
+     }
+
+     .header-brand {
+          min-width: 145px;
+     }
+}
+
+@media (max-width: 1120px) {
+     .nexa-layout {
+          grid-template-columns:
+               145px minmax(260px, 1fr) minmax(280px, 340px);
+     }
+
+     .right-panel {
+          display: none;
+     }
+
+     .header-clock {
+          display: none;
+     }
+
+     .sidebar-footer {
+          padding: 12px 9px;
+     }
+}
+
+@media (max-width: 900px) {
+     .nexa-layout {
+          grid-template-columns:
+               65px minmax(250px, 1fr) minmax(270px, 320px);
+     }
+
+     .sidebar-text,
+     .sidebar-label,
+     .sidebar-footer {
+          display: none;
+     }
+
+     .sidebar-links button {
+          justify-content: center;
+
+          padding: 0;
+     }
+
+     .header-navigation {
+          display: none;
+     }
+
+     .header-brand {
+          min-width: 0;
+     }
+
+     .nexa-footer>span:nth-child(2) {
+          display: none;
+     }
+}
+
+@media (max-height: 730px) {
+     .nexa-header {
+          height: 66px;
+          min-height: 66px;
+     }
+
+     .sidebar {
+          padding-top: 15px;
+     }
+
+     .sidebar-links {
+          gap: 3px;
+     }
+
+     .sidebar-links button {
+          min-height: 39px;
+     }
+
+     .sidebar-footer p {
+          display: none;
+     }
+
+     .nexa-footer {
+          height: 27px;
+          min-height: 27px;
+     }
+}
