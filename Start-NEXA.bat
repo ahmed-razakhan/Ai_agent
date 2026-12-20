@@ -17,7 +17,7 @@ set "NEXA_OWNER_THRESHOLD=0.65"
 REM Safety: say "NEXA, open YouTube" (not just "Open YouTube").
 set "NEXA_REQUIRE_WAKE_WORD=1"
 
-set "NEXA_WHISPER_MODEL=base"
+set "NEXA_WHISPER_MODEL=small.en"
 set "NEXA_ASR_MODE=smart"
 REM Allow time to finish "open YouTube" before treating a pause as end.
 set "NEXA_SILENCE=1.30"

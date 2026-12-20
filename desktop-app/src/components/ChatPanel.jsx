@@ -140,7 +140,7 @@ export default function ChatPanel({ messages, status, onSend }) {
 
         <span>
           {status === "LISTENING"
-            ? "NEXA is listening"
+            ? "NEXA is listening to you"
             : status === "THINKING"
               ? "NEXA is thinking"
               : status === "SPEAKING"

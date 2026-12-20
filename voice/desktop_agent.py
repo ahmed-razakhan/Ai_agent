@@ -93,10 +93,44 @@ def hotkey(name: str) -> str:
     return f'Executed {name}.'
 
 
+YOUTUBE_NAMES = {'youtube', 'you tube', 'youtube app'}
+YOUTUBE_TITLE = re.compile(r'^(?:.+ - )?YouTube$')
+
+
+def _close_youtube_app_windows() -> str:
+    """Close the YouTube app window (title ends with 'YouTube'), wherever it is.
+
+    Regular Chrome/Edge tabs have titles ending in '- Google Chrome' or
+    '- Microsoft Edge', so they never match and are left alone.
+    """
+    u = ctypes.windll.user32
+    WM_CLOSE = 0x0010
+    u.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    u.PostMessageW.restype = wintypes.BOOL
+    found = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def _enum(hwnd, _):
+        if u.IsWindowVisible(hwnd):
+            title = _window_title(hwnd)
+            if title and YOUTUBE_TITLE.match(title):
+                found.append((hwnd, title))
+        return True
+
+    u.EnumWindows(_enum, 0)
+    if not found:
+        return 'I could not find the YouTube app window. It may already be closed.'
+    for hwnd, _title in found:
+        u.PostMessageW(hwnd, WM_CLOSE, 0, 0)
+    return 'Closed the YouTube app.'
+
+
 def close_window(app: str) -> str:
     """After explicit spoken confirmation, post WM_CLOSE (allows save prompt)."""
     if not app:
         raise ValueError('Which app should I close?')
+    if app.lower().strip() in YOUTUBE_NAMES:
+        return _close_youtube_app_windows()
     u = ctypes.windll.user32
     current = _foreground_window()
     title = _window_title(current)

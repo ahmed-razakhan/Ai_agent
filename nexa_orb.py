@@ -237,7 +237,8 @@ class NexaOrb:
         try:
             proc = subprocess.Popen(
                 [str(PYTHON), "-u", str(VOICE)], cwd=str(ROOT),
-                env={**os.environ, "PYTHONUNBUFFERED": "1"},
+                env={**os.environ, "PYTHONUNBUFFERED": "1",
+                     "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                 errors="replace", bufsize=1,

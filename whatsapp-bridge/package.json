@@ -1,0 +1,13 @@
+{
+  "name": "nexa-whatsapp-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only local WhatsApp bridge for NEXA. Never sends messages.",
+  "main": "bridge.mjs",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.2.4",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

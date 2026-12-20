@@ -6,20 +6,27 @@ import AIOrb from "./components/AIOrb.jsx";
 import ChatPanel from "./components/ChatPanel.jsx";
 import NotificationPanel from "./components/NotificationPanel.jsx";
 import StatusIndicator from "./components/StatusIndicator.jsx";
+import { Icon } from "./components/icons.jsx";
+import UnifiedInbox from "./components/UnifiedInbox.jsx";
 
-const navigation = [
-  { name: "Home", icon: "⌂" },
-  { name: "Chat", icon: "▤" },
-  { name: "Apps", icon: "▦" },
-  { name: "Files", icon: "▣" },
-  { name: "Web", icon: "◎" },
-  { name: "Automation", icon: "✦" },
-  { name: "Notifications", icon: "♧" },
-  { name: "Settings", icon: "⚙" },
+const workspaceLinks = [
+  { name: "Home", icon: "home" },
+  { name: "Chat", icon: "chat" },
+  { name: "Agents", icon: "agents" },
+  { name: "Projects", icon: "projects" },
+  { name: "Files", icon: "files" },
+  { name: "Web", icon: "web" },
+  { name: "Automation", icon: "automation" },
+];
+
+const personalizeLinks = [
+  { name: "Shortcuts", icon: "shortcuts" },
+  { name: "Integrations", icon: "integrations" },
+  { name: "Settings", icon: "settings" },
 ];
 
 const shortcuts = {
-  Apps: [
+  Agents: [
     ["Google Chrome", "open chrome"],
     ["VS Code", "open vs code"],
     ["Calculator", "open calculator"],
@@ -429,16 +436,18 @@ export default function App() {
 
         <header className="nexa-header">
           <div className="header-brand">
-            <div className="brand-logo">✦</div>
+            <div className="brand-logo">
+              <Icon name="sparkle" size={22} />
+            </div>
 
             <div>
-              <strong>NEXA</strong>
-              <small>YOUR PERSONAL AI</small>
+              <strong>NEXA AI</strong>
+              <small>YOUR PERSONAL AI AGENT</small>
             </div>
           </div>
 
           <nav className="header-navigation">
-            {["Home", "Chat", "Files", "Web"].map((item) => (
+            {["Home", "Chat", "Agents", "Files", "Web"].map((item) => (
               <button
                 key={item}
                 className={page === item ? "active" : ""}
@@ -450,9 +459,24 @@ export default function App() {
           </nav>
 
           <div className="header-right">
-            <div className="header-clock">
-              <strong>{time}</strong>
-              <small>{getDate()}</small>
+            <button
+              className="icon-btn"
+              title="Search chat"
+              onClick={() => document.querySelector(".chat-input input")?.focus()}
+            >
+              <Icon name="search" />
+            </button>
+
+            <button
+              className="icon-btn has-dot"
+              title="Notifications"
+              onClick={() => setPage("Notifications")}
+            >
+              <Icon name="bell" />
+            </button>
+
+            <div className="avatar" title={`${time} · ${getDate()}`}>
+              A
             </div>
 
             <button
@@ -460,7 +484,7 @@ export default function App() {
               onClick={() => windowAction("minimize")}
               title="Minimize"
             >
-              −
+              <Icon name="minus" size={16} />
             </button>
 
             <button
@@ -468,27 +492,47 @@ export default function App() {
               onClick={() => windowAction("hide")}
               title="Hide NEXA"
             >
-              ×
+              <Icon name="close" size={16} />
             </button>
           </div>
         </header>
 
         {/* MAIN CONTENT */}
 
-        <div className="nexa-layout">
+        <div className={`nexa-layout ${page === "Chat" ? "chat-page" : ""}`}>
           {/* LEFT SIDEBAR */}
 
           <aside className="sidebar">
             <span className="sidebar-label">WORKSPACE</span>
 
             <div className="sidebar-links">
-              {navigation.map((item) => (
+              {workspaceLinks.map((item) => (
                 <button
                   key={item.name}
                   className={page === item.name ? "selected" : ""}
                   onClick={() => setPage(item.name)}
                 >
-                  <span className="sidebar-icon">{item.icon}</span>
+                  <span className="sidebar-icon">
+                    <Icon name={item.icon} />
+                  </span>
+
+                  <span className="sidebar-text">{item.name}</span>
+                </button>
+              ))}
+            </div>
+
+            <span className="sidebar-label">PERSONALIZE</span>
+
+            <div className="sidebar-links">
+              {personalizeLinks.map((item) => (
+                <button
+                  key={item.name}
+                  className={page === item.name ? "selected" : ""}
+                  onClick={() => setPage(item.name)}
+                >
+                  <span className="sidebar-icon">
+                    <Icon name={item.icon} />
+                  </span>
 
                   <span className="sidebar-text">{item.name}</span>
                 </button>
@@ -496,7 +540,9 @@ export default function App() {
             </div>
 
             <div className="sidebar-footer">
-              <div className="sidebar-mini-orb">✦</div>
+              <div className="sidebar-mini-orb">
+                <Icon name="sparkle" size={20} />
+              </div>
 
               <strong>
                 Your personal
@@ -510,21 +556,79 @@ export default function App() {
                 Get things done.
               </p>
 
-              <span>⌨ Win + Alt + S</span>
+              <span>
+                <Icon name="keyboard" size={14} /> Win + Alt + S
+              </span>
             </div>
           </aside>
 
           {/* CENTER */}
 
           <main className="center-panel">
-            {page === "Home" || page === "Chat" ? (
-              <AIOrb
-                status={status}
-                level={audioLevel}
-                muted={muted}
-                onStart={startVoice}
-                onStop={stopVoice}
-                onMute={toggleMute}
+            {page === "Home" ? (
+              <div className="hero">
+                <div className="hero-title">
+                  <span className="hero-kicker">
+                    <Icon name="sparkle" size={14} /> PERSONAL AI ASSISTANT
+                  </span>
+                  <span className="hero-version">NEXA v2.0</span>
+                  <h1>
+                    Intelligence,
+                    <br />
+                    <em>Reimagined.</em>
+                  </h1>
+                  <p>Talk, create, automate, and get things done — with NEXA.</p>
+                </div>
+
+                <AIOrb
+                  status={status}
+                  level={audioLevel}
+                  muted={muted}
+                  onStart={startVoice}
+                  onStop={stopVoice}
+                  onMute={toggleMute}
+                />
+
+                <div className="hero-actions">
+                  <button onClick={() => setPage("Chat")}>
+                    <Icon name="chat" />
+                    <strong>Chat</strong>
+                    <small>Ask anything</small>
+                  </button>
+                  <button
+                    onClick={() =>
+                      showToast('Say: "make a folder named My Site" to create a project.')
+                    }
+                  >
+                    <Icon name="pencil" />
+                    <strong>Create</strong>
+                    <small>Make a project</small>
+                  </button>
+                  <button onClick={() => setPage("Automation")}>
+                    <Icon name="bolt" />
+                    <strong>Automate</strong>
+                    <small>Build workflows</small>
+                  </button>
+                  <button onClick={() => setPage("Files")}>
+                    <Icon name="chart" />
+                    <strong>Analyze</strong>
+                    <small>Get insights</small>
+                  </button>
+                </div>
+
+                <button className="talk-bar" onClick={startVoice}>
+                  <span className="talk-mic">
+                    <Icon name="mic" />
+                  </span>
+                  <span>Tap to talk with NEXA</span>
+                </button>
+              </div>
+            ) : page === "Chat" ? (
+              <UnifiedInbox
+                messages={messages}
+                status={muted ? "MUTED" : status}
+                onSend={sendMessage}
+                onWebsite={openWebsite}
               />
             ) : (
               <Workspace
@@ -538,19 +642,23 @@ export default function App() {
 
           {/* CHAT */}
 
-          <ChatPanel
-            messages={messages}
-            status={muted ? "MUTED" : status}
-            onSend={sendMessage}
-          />
+          {page !== "Chat" && (
+            <ChatPanel
+              messages={messages}
+              status={muted ? "MUTED" : status}
+              onSend={sendMessage}
+            />
+          )}
 
           {/* RIGHT */}
 
-          <NotificationPanel
-            onCommand={sendMessage}
-            onWebsite={openWebsite}
-            onNotifications={() => setPage("Notifications")}
-          />
+          {page !== "Chat" && (
+            <NotificationPanel
+              onCommand={sendMessage}
+              onWebsite={openWebsite}
+              onNotifications={() => setPage("Notifications")}
+            />
+          )}
         </div>
 
         {/* FOOTER */}

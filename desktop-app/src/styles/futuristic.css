@@ -1,0 +1,195 @@
+/* =========================================
+   NEXA FUTURISTIC THEME LAYER
+   Visual-only overrides. Loaded last in main.jsx.
+   Remove the import line to return to the old look.
+========================================= */
+
+:root {
+     --nx-cyan: #3dffb0;
+     --nx-violet: #ffc857;
+     --nx-magenta: #ff7a59;
+     --nx-glass: rgba(14, 18, 44, 0.55);
+     --nx-edge: rgba(61, 255, 176, 0.28);
+     --nx-glow: 0 0 18px rgba(61, 255, 176, 0.22);
+}
+
+/* ---------- Window: grid + scan line ---------- */
+
+.nexa-window {
+     position: relative;
+     border: 1px solid var(--nx-edge);
+     box-shadow:
+          0 0 40px rgba(61, 255, 176, 0.12),
+          0 0 80px rgba(255, 200, 87, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.nexa-window::before {
+     content: "";
+     position: absolute;
+     inset: 0;
+     pointer-events: none;
+     z-index: 0;
+     background-image:
+          linear-gradient(rgba(61, 255, 176, 0.12) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(61, 255, 176, 0.12) 1px, transparent 1px);
+     background-size: 32px 32px;
+     mask-image: radial-gradient(ellipse at center, #000 35%, transparent 90%);
+}
+
+.nexa-window::after {
+     content: "";
+     position: absolute;
+     left: 0;
+     right: 0;
+     top: 0;
+     height: 120px;
+     pointer-events: none;
+     z-index: 0;
+     background: linear-gradient(180deg,
+          transparent,
+          rgba(61, 255, 176, 0.14),
+          transparent);
+     animation: nx-scan 7s linear infinite;
+}
+
+@keyframes nx-scan {
+     from { transform: translateY(-120px); }
+     to   { transform: translateY(100vh); }
+}
+
+/* Keep real content above the decorative layers. */
+.nexa-header,
+.nexa-layout,
+.nexa-footer {
+     position: relative;
+     z-index: 1;
+}
+
+/* ---------- Header ---------- */
+
+.nexa-header {
+     background: linear-gradient(90deg,
+          rgba(8, 11, 32, 0.6),
+          rgba(20, 14, 50, 0.4));
+     border-bottom: 1px solid var(--nx-edge);
+     box-shadow: 0 1px 18px rgba(61, 255, 176, 0.08);
+}
+
+.header-brand strong {
+     background: linear-gradient(90deg, #ffffff, var(--nx-cyan) 60%, var(--nx-violet));
+     -webkit-background-clip: text;
+     background-clip: text;
+     color: transparent;
+     text-shadow: none;
+}
+
+.brand-logo {
+     border-color: var(--nx-cyan);
+     box-shadow:
+          0 0 22px rgba(61, 255, 176, 0.45),
+          0 0 40px rgba(255, 200, 87, 0.35),
+          inset 0 0 15px rgba(255, 255, 255, 0.12);
+}
+
+.header-clock {
+     font-variant-numeric: tabular-nums;
+     letter-spacing: 1.5px;
+     color: var(--nx-cyan);
+     text-shadow: var(--nx-glow);
+}
+
+/* ---------- Glass panels ---------- */
+
+.sidebar,
+.chat-panel,
+.center-panel,
+.workspace-card {
+     backdrop-filter: blur(14px) saturate(140%);
+     -webkit-backdrop-filter: blur(14px) saturate(140%);
+     border: 1px solid rgba(61, 255, 176, 0.4);
+     box-shadow: 0 0 22px rgba(61, 255, 176, 0.12), inset 0 0 18px rgba(255, 200, 87, 0.06);
+}
+
+/* Neon corner accents on the main panels */
+.center-panel,
+.chat-panel {
+     position: relative;
+}
+
+.center-panel::before,
+.chat-panel::before {
+     content: "";
+     position: absolute;
+     top: -1px;
+     left: -1px;
+     width: 46px;
+     height: 46px;
+     border-top: 2px solid var(--nx-cyan);
+     border-left: 2px solid var(--nx-cyan);
+     border-top-left-radius: 14px;
+     box-shadow: -2px -2px 14px rgba(61, 255, 176, 0.5);
+     pointer-events: none;
+}
+
+.sidebar-icon,
+.workspace-card-icon,
+.window-btn {
+     border-color: var(--nx-edge);
+     transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.sidebar-icon:hover,
+.window-btn:hover,
+.workspace-card:hover {
+     border-color: var(--nx-cyan);
+     box-shadow: var(--nx-glow);
+     transform: translateY(-1px);
+}
+
+/* ---------- Chat ---------- */
+
+.message-bubble {
+     background: var(--nx-glass);
+     border: 1px solid var(--nx-edge);
+     box-shadow: 0 0 14px rgba(61, 255, 176, 0.06);
+}
+
+.chat-input {
+     border: 1px solid var(--nx-edge);
+     box-shadow: inset 0 0 12px rgba(61, 255, 176, 0.06);
+}
+
+.chat-input:focus-within,
+.chat-input:focus {
+     border-color: var(--nx-cyan);
+     box-shadow: var(--nx-glow), inset 0 0 12px rgba(61, 255, 176, 0.1);
+}
+
+.section-label {
+     color: var(--nx-cyan);
+     letter-spacing: 2px;
+     text-transform: uppercase;
+}
+
+/* ---------- Orb heading accent ---------- */
+
+.orb-introduction h1 em {
+     background: linear-gradient(90deg, var(--nx-cyan), var(--nx-violet), var(--nx-magenta));
+     -webkit-background-clip: text;
+     background-clip: text;
+}
+
+/* ---------- Motion respect ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+     .nexa-window::after {
+          animation: none;
+          display: none;
+     }
+     .sidebar-icon,
+     .window-btn,
+     .workspace-card {
+          transition: none;
+     }
+}

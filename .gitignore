@@ -6,6 +6,9 @@
 **/venv/
 .venv/
 
+# Gmail credentials and sign-in tokens
+voice/gmail/
+
 # Environment secrets
 .env
 .env.*
@@ -40,3 +43,9 @@ __pycache__/
 
 # System files
 .DS_Store
+# WhatsApp bridge: linked-device login and private local message history
+whatsapp-bridge/auth/
+whatsapp-bridge/data/
+whatsapp-bridge/node_modules/
+nexa-backend.log
+backend/data/

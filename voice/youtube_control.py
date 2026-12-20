@@ -782,7 +782,33 @@ class YouTubeController:
 # Dedicated Playwright browser management
 # =========================================================
 
+def _open_youtube_app():
+    """Open the installed YouTube app (Chrome/Edge app shortcut) if present."""
+    import os
+
+    if os.name != "nt":
+        return False
+
+    appdata = os.environ.get("APPDATA", "")
+    candidates = [
+        os.path.join(appdata, "Microsoft", "Windows", "Start Menu",
+                     "Programs", folder, "YouTube.lnk")
+        for folder in ("Chrome Apps", "Edge Apps", "")
+    ]
+
+    for path in candidates:
+        if path and os.path.exists(path):
+            try:
+                os.startfile(path)
+                return True
+            except OSError:
+                continue
+    return False
+
+
 def _nexa_youtube_open_v4(self):
+    if _open_youtube_app():
+        return "Opened the YouTube app."
     return self._invoke("open", timeout=35)
 
 

@@ -98,7 +98,7 @@ class ContinuousVoiceListener:
             config.silero_vad.model = str(self.model_path)
             config.silero_vad.threshold = 0.5
             config.silero_vad.min_speech_duration = 0.20
-            config.silero_vad.min_silence_duration = 0.85
+            config.silero_vad.min_silence_duration = 0.55
             config.silero_vad.max_speech_duration = 14.0
             config.sample_rate = self.sample_rate
 

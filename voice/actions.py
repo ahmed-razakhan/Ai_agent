@@ -335,12 +335,27 @@ def split_location(value: str):
     return value.strip().strip('"\''), None
 
 
+def _make_project_on_drive(self, name: str, drive: str) -> str:
+    from pathlib import Path
+
+    root = Path(f"{drive}:\\")
+    if not root.exists():
+        return f"Drive {drive} is not connected, so I could not make the project."
+    try:
+        return self.files.create_project_at(name, root, label=f"{drive} drive")
+    except ValueError as exc:
+        return str(exc)
+
+
 class ActionRouter:
+    _make_project_on_drive = _make_project_on_drive
+
     def __init__(self):
         self.files = FileController()
         self.youtube = YouTubeController()
         self.memory = TaskMemory()
         self.awaiting_song = False
+        self.pending_project = None  # project name waiting for a drive choice
 
     def execute(self, phrase: str, language: str | None = None) -> ActionResult:
         original = phrase
@@ -446,6 +461,9 @@ class ActionRouter:
                 return ActionResult(False)
             if len(name) > 55 or any(c in name for c in '\\/:;|&'):
                 return ActionResult(True, 'Please give the name of the app to close.')
+            # YouTube has no unsaved work, so close it straight away.
+            if name.lower().strip() in {'youtube', 'you tube', 'youtube app'}:
+                return ActionResult(True, close_window(name))
             self.memory.pending_close = name
             return ActionResult(True, f'Close {name}? Please say yes to confirm or no to cancel. Unsaved changes may need your attention.')
 
@@ -492,6 +510,36 @@ class ActionRouter:
             return ActionResult(True, self.youtube.next_video())
         if p in {'play first song', 'play first result', 'play first video', 'play the first song', 'play the first video'}:
             return ActionResult(True, self.youtube.play('first result'))
+
+        # Gmail: read-only list of recent emails ("show my emails", "check my gmail").
+        mail_word = re.search(r'\b(gmail|e-?mails?|mails?|inbox|messages?)\b', p)
+        if (mail_word
+                and re.search(r'\b(show|check|read|list|get|tell|what|any|new|all)\b', p)
+                and not re.search(r'\b(open|play|close|search|send|delete|reply)\b', p)):
+            from gmail_reader import GmailError, recent_emails, summarize_for_chat
+            recent = re.search(r'\b24\s*(?:hrs?|hours?)\b|\btoday\b|\blast\s+day\b|\bpast\s+day\b', p)
+            try:
+                emails = recent_emails(
+                    10 if recent else 5,
+                    unread_only='unread' in p,
+                    query='newer_than:1d' if recent else '',
+                )
+                return ActionResult(True, summarize_for_chat(emails))
+            except GmailError as exc:
+                return ActionResult(True, str(exc))
+            except Exception as exc:  # network or API problems should not crash NEXA
+                return ActionResult(True, f'I could not check Gmail right now ({type(exc).__name__}).')
+
+        # Project creation: folder with frontend/ and backend/ starter files.
+        match = None
+        if not re.search(r'\bempty\b', phrase, re.I):
+            match = re.fullmatch(r'(?:please\s+)?(?:create|make|build)\s+(?:(?:a|an|new|my)\s+)?(?:(?:website|web\s*site|web\s*app|project|app)(?:\s+(?:folder|project))?|folder|directory)\s+(?:(?:named|called)\s+)?(.+)', phrase, re.I)
+        if match:
+            name, location = split_location(match.group(1))
+            if location is None:
+                self.pending_project = name
+                return ActionResult(True, 'Which drive should I make it on? Say 1 for D drive, or 2 for E drive.')
+            return ActionResult(True, self.files.create_project(name, location))
 
         # Folder creation.
         match = re.fullmatch(r'(?:please\s+)?(?:create|make)\s+(?:(?:a|new)\s+)?(?:folder|directory)\s+(?:(?:named|called)\s+)?(.+)', phrase, re.I)
@@ -600,7 +648,26 @@ from nexa_app_features import feature02 as _nexa_feature02
 _nexa_original_execute = ActionRouter.execute
 
 
+def _answer_pending_project(self, phrase):
+    """Answer to 'Which drive should I make the project on?'.
+
+    Returns an ActionResult when the answer was used, or None when the
+    pending project was cancelled and the phrase should run normally.
+    """
+    name, self.pending_project = self.pending_project, None
+    drive = {'1': 'D', 'one': 'D', 'd': 'D', 'drive d': 'D', 'd drive': 'D',
+             '2': 'E', 'two': 'E', 'e': 'E', 'drive e': 'E', 'e drive': 'E'}.get(
+        phrase.strip().rstrip('. ').lower())
+    if drive:
+        return ActionResult(True, self._make_project_on_drive(name, drive))
+    return None
+
+
 def _nexa_extended_execute(self, phrase, *args, **kwargs):
+    if getattr(self, 'pending_project', None):
+        answered = _answer_pending_project(self, phrase)
+        if answered is not None:
+            return answered
     try:
         result = _nexa_feature02(self, phrase)
 

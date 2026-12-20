@@ -6,8 +6,11 @@ export default function StatusIndicator({ status = "READY", compact = false }) {
   let label = "Ready";
   let mode = "ready";
 
-  if (value.includes("LISTENING")) {
-    label = "Listening to you";
+  if (value.includes("NOT RECOGNISED")) {
+    label = "Voice not recognised";
+    mode = "error";
+  } else if (value.includes("LISTENING")) {
+    label = "NEXA is listening to you";
     mode = "listening";
   } else if (value.includes("THINKING")) {
     label = "Thinking";

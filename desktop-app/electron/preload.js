@@ -24,6 +24,10 @@ contextBridge.exposeInMainWorld("nexa", {
     return ipcRenderer.invoke("nexa:window", action);
   },
 
+  restartBackend: () => {
+    return ipcRenderer.invoke("nexa:backend-restart");
+  },
+
   openSite: (site) => {
     return ipcRenderer.invoke("nexa:website", site);
   },

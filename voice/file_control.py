@@ -12,6 +12,131 @@ WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *[f"COM{i}" for i in range(1, 10
 BLOCKED_SUFFIXES = {".exe", ".bat", ".cmd", ".ps1", ".com", ".scr", ".lnk", ".msi", ".vbs", ".wsf"}
 
 
+PROJECT_INDEX_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>{title}</h1>
+  </header>
+  <main>
+    <p id="message">Welcome to {title}.</p>
+    <button id="action-btn">Click me</button>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
+"""
+
+PROJECT_STYLE_CSS = """* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+  background: #0b0d1f;
+  color: #f3f0ff;
+}
+
+.site-header {
+  padding: 24px;
+  text-align: center;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 20px;
+}
+
+button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  background: #7b5cff;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #9477ff;
+}
+"""
+
+PROJECT_SCRIPT_JS = """const button = document.getElementById("action-btn");
+const message = document.getElementById("message");
+
+button.addEventListener("click", async () => {
+  message.textContent = "Loading...";
+  try {
+    const response = await fetch("/api/health");
+    const data = await response.json();
+    message.textContent = "Backend says: " + data.status;
+  } catch (error) {
+    message.textContent = "Could not reach the backend.";
+  }
+});
+"""
+
+PROJECT_PACKAGE_JSON = """{{
+  "name": "{package}",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {{
+    "start": "node server.js"
+  }},
+  "dependencies": {{
+    "express": "^4.19.2"
+  }}
+}}
+"""
+
+PROJECT_SERVER_JS = """const express = require("express");
+const path = require("path");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+
+// Serve the frontend folder as the website.
+app.use(express.static(path.join(__dirname, "..", "frontend")));
+
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.listen(PORT, () => {
+  console.log("Server running at http://localhost:" + PORT);
+});
+"""
+
+PROJECT_README = """# {title}
+
+## Structure
+- frontend/ - the website (HTML, CSS, JavaScript)
+- backend/ - the Node.js server (Express)
+
+## Run
+1. Open the backend folder in a terminal.
+2. Run: npm install
+3. Run: npm start
+4. Open http://localhost:3000 in your browser.
+"""
+
+
 class FileController:
     def __init__(self):
         home = Path.home()
@@ -73,6 +198,39 @@ class FileController:
             return f"A folder named {name} already exists in {parent.name}."
         target.mkdir(exist_ok=False)
         return f"Created folder {name} in {parent.name}."
+
+    def create_project(self, name: str, place: str | None = None) -> str:
+        """Create <name>/ with frontend/ and backend/ starter files."""
+        name = self._clean_name(name)
+        parent = self._folder(place)
+        parent.mkdir(parents=True, exist_ok=True)
+        return self.create_project_at(name, self._safe(parent), label=parent.name)
+
+    def create_project_at(self, name: str, parent: Path, label: str | None = None) -> str:
+        """Scaffold a project inside an already-approved parent folder."""
+        name = self._clean_name(name)
+        label = label or parent.name
+        root = parent / name
+        if root.exists():
+            return f"A folder named {name} already exists in {label}. I won't overwrite it."
+
+        files = {
+            "frontend/index.html": PROJECT_INDEX_HTML.format(title=name),
+            "frontend/style.css": PROJECT_STYLE_CSS,
+            "frontend/script.js": PROJECT_SCRIPT_JS,
+            "backend/package.json": PROJECT_PACKAGE_JSON.format(package=re.sub(r"[^a-z0-9-]+", "-", name.lower()).strip("-") or "app"),
+            "backend/server.js": PROJECT_SERVER_JS,
+            "README.md": PROJECT_README.format(title=name),
+        }
+        root.mkdir(parents=True, exist_ok=False)
+        for rel, text in files.items():
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+        return (
+            f"Created project {name} in {label} with a frontend and backend. "
+            "To run the backend: open backend, run npm install, then npm start."
+        )
 
     def create_file(self, name: str, place: str | None = None) -> str:
         name = self._clean_name(name, file=True)

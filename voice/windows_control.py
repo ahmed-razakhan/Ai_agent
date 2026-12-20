@@ -328,6 +328,48 @@ def _key(value: str) -> str:
 # OPEN TRUSTED WEBSITE
 # =====================================================
 
+APP_SHORTCUT_KEYWORDS = {
+    "whatsapp": ["whatsapp"],
+    "youtube": ["youtube"],
+    "gmail": ["gmail"],
+    "instagram": ["instagram"],
+    "github": ["github"],
+    "chatgpt": ["chatgpt"],
+}
+
+
+def _find_app_shortcut(key: str):
+    """Find the installed app shortcut (e.g. WhatsApp Web.lnk) in the Start Menu.
+
+    Chrome/Edge app shortcuts open with your normal profile, so you stay logged in.
+    """
+    if os.name != "nt":
+        return None
+    keywords = APP_SHORTCUT_KEYWORDS.get(key, [])
+    if not keywords:
+        return None
+    roots = [
+        os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Start Menu", "Programs"),
+        os.path.join(os.environ.get("ProgramData", ""), "Microsoft", "Windows", "Start Menu", "Programs"),
+    ]
+    best = None
+    for root in roots:
+        if not os.path.isdir(root):
+            continue
+        for folder, _dirs, files in os.walk(root):
+            for file_name in files:
+                stem = os.path.splitext(file_name)[0].lower()
+                if not file_name.lower().endswith(".lnk") or "uninstall" in stem:
+                    continue
+                if any(word in stem for word in keywords):
+                    path = os.path.join(folder, file_name)
+                    # Prefer browser app shortcuts (Chrome Apps / Edge Apps).
+                    if "chrome apps" in folder.lower() or "edge apps" in folder.lower():
+                        return path
+                    best = best or path
+    return best
+
+
 def launch_site(name: str) -> str:
 
     raw = _clean_name(name)
@@ -343,6 +385,15 @@ def launch_site(name: str) -> str:
             f"I don't have a trusted website "
             f"shortcut for {name} yet."
         )
+
+    # Prefer the installed app (keeps your logins) when one exists.
+    shortcut = _find_app_shortcut(raw.replace(" ", ""))
+    if shortcut:
+        try:
+            os.startfile(shortcut)
+            return f"Opened the {raw} app."
+        except OSError:
+            pass
 
     try:
 

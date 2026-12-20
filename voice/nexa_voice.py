@@ -44,6 +44,15 @@ import sounddevice as sd
 from faster_whisper import WhisperModel
 from actions import ActionRouter
 
+# Force UTF-8 console output no matter how this engine was launched.
+# Emoji in AI replies crashed print() with 'charmap' errors when the
+# process was started without PYTHONUTF8 (e.g. by nexa_orb.py).
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 # SAFE RESTORATION: preserve the original backup's microphone capture and
 # single-pass Whisper logic. Identity is checked AFTER capture and BEFORE ASR.
 # Keep owner identification mandatory even if Start-NEXA.bat overrides env vars.
@@ -51,7 +60,9 @@ OWNER_ONLY = True
 # The owner's previously working NEXA did not require its name to appear in
 # Whisper's transcript. Whisper often drops "NEXA", even for genuine requests.
 # DO NOT rely on a transcribed wake-word for speaker identity.
-REQUIRE_WAKE_WORD = False
+# Controlled by Start-NEXA.bat (NEXA_REQUIRE_WAKE_WORD=1). Safe to toggle:
+# the wake word is never used for speaker identity.
+REQUIRE_WAKE_WORD = os.environ.get("NEXA_REQUIRE_WAKE_WORD", "0").strip() == "1"
 LAST_INPUT_TYPED = [False]
 
 
@@ -925,6 +936,9 @@ def listen(mic, model, verifier=None):
                 flush=True
             )
 
+            # Show the user why nothing happened, briefly.
+            status("VOICE NOT RECOGNISED")
+            time.sleep(1.5)
             status("LISTENING")
             return ""
 

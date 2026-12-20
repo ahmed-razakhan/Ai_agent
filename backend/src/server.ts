@@ -1,5 +1,9 @@
 import express from "express";
 import ollama from "ollama";
+import { execFile } from "child_process";
+import fs from "fs";
+import path from "path";
+import { registerDraftRoutes } from "./drafts";
 
 // ========================================
 // NEXA AI BACKEND
@@ -15,7 +19,11 @@ app.use(express.json({ limit: "10kb" }));
 
 const PORT = 3002;
 
-const MODEL = "qwen3:1.7b";
+// MODEL writes reply drafts. llama3.2 keeps Hinglish more natural than qwen3:4b (tested).
+const MODEL = "llama3.2";
+
+// CHAT_MODEL answers chat and voice. llama3.2 does not leak its reasoning into replies.
+const CHAT_MODEL = "llama3.2";
 
 // ========================================
 // NEXA PERSONALITY
@@ -146,7 +154,7 @@ Respond as NEXA, the user's personal AI assistant.
 // ========================================
 
 const settings = {
-  model: MODEL,
+  model: CHAT_MODEL,
 
   // Disable reasoning mode for faster replies.
 
@@ -172,6 +180,23 @@ const settings = {
 // ========================================
 // CLEAN AI RESPONSE
 // ========================================
+
+// The model is asked for JSON with one "reply" key. Its reasoning text then
+// cannot leak into the answer, which it otherwise does in this Ollama version.
+const REPLY_FORMAT = {
+  type: "object",
+  properties: { reply: { type: "string" } },
+  required: ["reply"],
+};
+
+function replyFromJson(raw: string): string {
+  try {
+    const value = JSON.parse(raw).reply;
+    return typeof value === "string" ? value.trim() : "";
+  } catch {
+    return "";
+  }
+}
 
 function cleanText(text: string): string {
   return text
@@ -344,6 +369,77 @@ function createMessages(
 // GET /
 // ========================================
 
+// Read-only Gmail inbox for the unified inbox screen (real data only).
+app.get("/api/inbox/gmail", (_req, res) => {
+  const python = path.join(__dirname, "..", "..", "voice", ".venv", "Scripts", "python.exe");
+  const script = path.join(__dirname, "..", "..", "voice", "gmail_reader.py");
+
+  execFile(
+    python,
+    [script, "--json"],
+    { timeout: 30000, windowsHide: true },
+    (error, stdout) => {
+      const lines = String(stdout || "").trim().split("\n");
+      const last = lines[lines.length - 1] || "";
+      try {
+        res.json(JSON.parse(last));
+      } catch {
+        res.json({
+          ok: false,
+          error: error ? "Gmail check failed." : "Could not read the Gmail response.",
+        });
+      }
+    },
+  );
+});
+
+// NEXA reply drafts. Sending needs the user's confirmation (see drafts.ts).
+registerDraftRoutes(app, { ollama, model: MODEL });
+
+// Read-only WhatsApp history written by whatsapp-bridge/bridge.mjs.
+app.get("/api/inbox/whatsapp", (_req, res) => {
+  const file = path.join(__dirname, "..", "..", "whatsapp-bridge", "data", "messages.json");
+  if (!fs.existsSync(file)) {
+    res.json({
+      ok: false,
+      error: "WhatsApp is not linked yet. Run the WhatsApp bridge and scan the QR code.",
+    });
+    return;
+  }
+  try {
+    const store = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (store.status === "waiting_for_scan") {
+      res.json({ ok: false, error: "Scan the WhatsApp QR code in whatsapp-bridge\\data\\qr.png to connect." });
+      return;
+    }
+    if (store.status === "logged_out") {
+      res.json({ ok: false, error: "WhatsApp was unlinked. Run the bridge again to link it." });
+      return;
+    }
+    const chats = Object.values(store.chats || {})
+      .map((chat: any) => ({
+        id: chat.id,
+        name:
+          chat.name ||
+          (chat.isGroup
+            ? "Group"
+            : (chat.messages || []).find((m: any) => !m.fromMe && m.sender)?.sender ||
+              "+" + String(chat.id).split("@")[0]),
+        isGroup: !!chat.isGroup,
+        messages: (chat.messages || []) as Array<{ fromMe: boolean; sender: string; text: string; timestamp: number }>,
+      }))
+      .filter((chat) => chat.messages.length > 0)
+      .sort(
+        (a, b) =>
+          (b.messages[b.messages.length - 1]?.timestamp ?? 0) -
+          (a.messages[a.messages.length - 1]?.timestamp ?? 0),
+      );
+    res.json({ ok: true, updatedAt: store.updatedAt || "", chats });
+  } catch {
+    res.json({ ok: false, error: "Could not read the WhatsApp history." });
+  }
+});
+
 app.get("/", (_req, res) => {
   res.json({
     success: true,
@@ -448,6 +544,8 @@ app.post("/api/chat", async (req, res) => {
 
       stream: false,
 
+      format: REPLY_FORMAT,
+
       messages: createMessages(
         message,
         language,
@@ -459,7 +557,7 @@ app.post("/api/chat", async (req, res) => {
     // -----------------------------------
 
     const reply = cleanText(
-      response.message.content || "",
+      replyFromJson(response.message.content || ""),
     );
 
     const duration = Date.now() - start;
@@ -611,10 +709,14 @@ app.post("/api/chat/stream", async (req, res) => {
       "NEXA is generating a response...",
     );
 
-    const stream = await ollama.chat({
+    // The model is asked for JSON, so its private reasoning cannot leak into
+    // the reply. The whole reply is sent as one chunk.
+    const response = await ollama.chat({
       ...settings,
 
-      stream: true,
+      stream: false,
+
+      format: REPLY_FORMAT,
 
       messages: createMessages(
         message,
@@ -622,57 +724,20 @@ app.post("/api/chat/stream", async (req, res) => {
       ),
     });
 
-    let fullText = "";
+    if (res.destroyed) {
+      return;
+    }
 
-    let firstChunk = true;
+    const fullText = replyFromJson(
+      String(response.message?.content || ""),
+    );
 
-    // ==================================
-    // RECEIVE AI RESPONSE
-    // ==================================
-
-    for await (const part of stream) {
-      if (res.destroyed) {
-        break;
-      }
-
-      const text =
-        part.message?.content || "";
-
-      if (!text) {
-        continue;
-      }
-
-      // ---------------------------------
-      // TRACK FIRST RESPONSE
-      // ---------------------------------
-
-      if (firstChunk) {
-        console.log(
-          `First AI response: ${Date.now() - start}ms`,
-        );
-
-        firstChunk = false;
-      }
-
-      // ---------------------------------
-      // COLLECT RESPONSE
-      // ---------------------------------
-
-      fullText += text;
-
-      // ---------------------------------
-      // SEND RESPONSE TO PYTHON
-      // ---------------------------------
-
+    if (fullText) {
       send({
         type: "chunk",
 
-        text,
+        text: fullText,
       });
-    }
-
-    if (res.destroyed) {
-      return;
     }
 
     // ==================================
@@ -741,7 +806,8 @@ const server = app.listen(
     console.log("🤖 NEXA AI STARTED");
     console.log("================================");
 
-    console.log(`🧠 MODEL: ${MODEL}`);
+    console.log(`🧠 CHAT MODEL: ${CHAT_MODEL}`);
+    console.log(`✍️ DRAFT MODEL: ${MODEL}`);
 
     console.log(
       `🌐 SERVER: http://127.0.0.1:${PORT}`,
@@ -768,7 +834,7 @@ const server = app.listen(
 
     ollama
       .generate({
-        model: MODEL,
+        model: CHAT_MODEL,
 
         prompt: "",
 

@@ -9,6 +9,7 @@ const {
 
 const path = require("path");
 const fs = require("fs");
+const http = require("http");
 
 const { spawn } = require("child_process");
 
@@ -698,12 +699,121 @@ function createWindow() {
 }
 
 // =====================================================
+// BACKEND (NEXA API on port 3002)
+// =====================================================
+
+const BACKEND_DIR = path.join(ROOT, "backend");
+
+const BACKEND_PORT = 3002;
+
+const BACKEND_LOG = path.join(ROOT, "nexa-backend.log");
+
+// The backend process started by this app, if any.
+let backendChild = null;
+
+function backendIsUp() {
+  return new Promise((resolve) => {
+    const request = http.get(
+      { host: "127.0.0.1", port: BACKEND_PORT, path: "/", timeout: 1500 },
+      (response) => {
+        response.resume();
+        resolve(response.statusCode === 200);
+      },
+    );
+
+    request.on("error", () => resolve(false));
+
+    request.on("timeout", () => {
+      request.destroy();
+      resolve(false);
+    });
+  });
+}
+
+async function waitForBackend(maxMs) {
+  const started = Date.now();
+
+  while (Date.now() - started < maxMs) {
+    if (await backendIsUp()) return true;
+
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+
+  return false;
+}
+
+function startBackend() {
+  const log = fs.openSync(BACKEND_LOG, "a");
+
+  backendChild = spawn("cmd.exe", ["/d", "/s", "/c", "npx tsx src/server.ts"], {
+    cwd: BACKEND_DIR,
+    windowsHide: true,
+    stdio: ["ignore", log, log],
+  });
+
+  backendChild.on("exit", () => {
+    backendChild = null;
+  });
+
+  backendChild.on("error", () => {
+    backendChild = null;
+  });
+}
+
+// Stops whatever is listening on the backend port, including a
+// backend that was started by hand in a terminal.
+function freeBackendPort() {
+  return new Promise((resolve) => {
+    const script =
+      `Get-NetTCPConnection -LocalPort ${BACKEND_PORT} -State Listen -ErrorAction SilentlyContinue ` +
+      "| ForEach-Object { taskkill /PID $_.OwningProcess /T /F | Out-Null }";
+
+    const killer = spawn("powershell.exe", ["-NoProfile", "-Command", script], {
+      windowsHide: true,
+    });
+
+    killer.on("exit", () => resolve());
+
+    killer.on("error", () => resolve());
+  });
+}
+
+async function restartBackend() {
+  await freeBackendPort();
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  startBackend();
+
+  const up = await waitForBackend(30000);
+
+  return up
+    ? { ok: true }
+    : { ok: false, error: "The backend did not start. See nexa-backend.log in the NEXA folder." };
+}
+
+function stopBackendOnQuit() {
+  if (backendChild && backendChild.pid) {
+    spawn("taskkill", ["/PID", String(backendChild.pid), "/T", "/F"], {
+      windowsHide: true,
+    });
+  }
+}
+
+app.on("will-quit", stopBackendOnQuit);
+
+// =====================================================
 // ELECTRON STARTUP
 // =====================================================
 
 if (hasLock) {
   app.whenReady().then(() => {
     createWindow();
+
+    // Start the NEXA backend if nothing is answering on its port yet.
+    backendIsUp().then((up) => {
+      if (!up) startBackend();
+    });
 
     // -------------------------------------
     // KEYBOARD SHORTCUTS
@@ -729,6 +839,18 @@ if (hasLock) {
         "Close the old NEXA shortcut listener and restart NEXA.",
       );
     }
+
+    // -------------------------------------
+    // START VOICE
+    // -------------------------------------
+
+    // -------------------------------------
+    // BACKEND RESTART (Refresh Backend button)
+    // -------------------------------------
+
+    ipcMain.handle("nexa:backend-restart", () => {
+      return restartBackend();
+    });
 
     // -------------------------------------
     // START VOICE
