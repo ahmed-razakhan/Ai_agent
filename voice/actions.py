@@ -5,10 +5,12 @@ Unrecognized text goes to the existing local AI as a normal question.
 """
 from __future__ import annotations
 import re
+import time
 from difflib import SequenceMatcher
 from dataclasses import dataclass
 from file_control import FileController
 from windows_control import launch_app, launch_site, google_search, SITES
+from radio_control import set_radio
 from youtube_control import YouTubeController
 from desktop_agent import screenshot, scroll, type_text, hotkey, close_window, click_named_button
 from task_memory import TaskMemory
@@ -470,6 +472,23 @@ class ActionRouter:
         if re.fullmatch(r'(?:take|capture)(?:\s+a)?\s+screenshot', p):
             return ActionResult(True, screenshot())
 
+        # Wi-Fi / Bluetooth on or off: "turn on wifi", "switch off bluetooth".
+        radio_words = r'(wi[\s-]?fi|why\s?fi|wy\s?fi|wireless|blue\s?tooth)'
+        # Speech recognition often drops "turn" and hears "off" as "of", so the lead word is optional.
+        radio_lead = r'(?:please\s+)?(?:(?:turn|switch|put|set)\s+)?'
+        radio = (re.fullmatch(rf'{radio_lead}(on|off|of)\s+(?:the\s+)?{radio_words}', p)
+                 or re.fullmatch(rf'{radio_lead}(?:the\s+)?{radio_words}\s+(on|off|of)', p))
+        if radio:
+            state = next(g for g in radio.groups() if g in ('on', 'off', 'of'))
+            state = 'off' if state == 'of' else state
+            word = next(g for g in radio.groups() if g and g not in ('on', 'off', 'of'))
+            kind = 'bluetooth' if 'blue' in word else 'wifi'
+            if kind == 'wifi' and state == 'off':
+                # Turning Wi-Fi off cuts the internet, so ask first.
+                self.pending_radio_off = time.monotonic()
+                return ActionResult(True, 'Turn off Wi-Fi? This will cut the internet. Say yes to confirm or no to cancel.')
+            return ActionResult(True, set_radio(kind, state == 'on'))
+
         match = re.fullmatch(r'(?:please\s+)?scroll\s+(up|down)(?:\s+(\d+|one|two|three|four|five)\s+times?)?', phrase, re.I)
         if match:
             n = count_int(match.group(2)) if match.group(2) else 1
@@ -663,7 +682,30 @@ def _answer_pending_project(self, phrase):
     return None
 
 
+RADIO_YES = {'yes', 'yeah', 'yep', 'yup', 'ok', 'okay', 'sure', 'confirm',
+             'do it', 'go ahead', 'haan', 'ha', 'kar do'}
+RADIO_NO = {'no', 'nope', 'cancel', 'nahi', 'dont', "don't", 'do not', 'keep it on'}
+RADIO_CONFIRM_SECONDS = 30
+
+
+def _answer_pending_radio(self, phrase):
+    """Answer to 'Turn off Wi-Fi?'. Returns an ActionResult, or None to run the phrase normally."""
+    started, self.pending_radio_off = self.pending_radio_off, None
+    if time.monotonic() - started > RADIO_CONFIRM_SECONDS:
+        return None
+    answer = re.sub(r"[^a-z' ]", '', phrase.lower()).strip()
+    if answer in RADIO_YES:
+        return ActionResult(True, set_radio('wifi', False))
+    if answer in RADIO_NO:
+        return ActionResult(True, 'Okay, Wi-Fi stays on.')
+    return None
+
+
 def _nexa_extended_execute(self, phrase, *args, **kwargs):
+    if getattr(self, 'pending_radio_off', None):
+        answered = _answer_pending_radio(self, phrase)
+        if answered is not None:
+            return answered
     if getattr(self, 'pending_project', None):
         answered = _answer_pending_project(self, phrase)
         if answered is not None:

@@ -1,7 +1,7 @@
 :root {
      font-family: "Segoe UI", Arial, sans-serif;
 
-     color: #f3f0ff;
+     color: #f0ffff;
 
      background: transparent;
 
@@ -45,7 +45,7 @@ button:disabled {
 
 button:focus-visible,
 input:focus-visible {
-     outline: 2px solid #ae7fff;
+     outline: 2px solid #7ffffb;
      outline-offset: 3px;
 }
 
@@ -77,14 +77,14 @@ input {
 
      border-radius: 24px;
 
-     border: 1px solid rgba(164, 113, 255, 0.65);
+     border: 1px solid rgba(113, 255, 250, 0.65);
 
      background:
           radial-gradient(ellipse at 42% 48%,
-               rgba(78, 38, 164, 0.15),
+               rgba(38, 164, 160, 0.15),
                transparent 43%),
           radial-gradient(ellipse at 98% 20%,
-               rgba(88, 35, 170, 0.2),
+               rgba(35, 170, 166, 0.2),
                transparent 35%),
           linear-gradient(135deg,
                #10132e,
@@ -92,7 +92,7 @@ input {
                #17112f);
 
      box-shadow:
-          0 0 32px rgba(101, 49, 255, 0.18),
+          0 0 32px rgba(49, 255, 248, 0.18),
           inset 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
@@ -112,7 +112,7 @@ input {
 
      padding: 0 23px;
 
-     border-bottom: 1px solid rgba(153, 129, 255, 0.15);
+     border-bottom: 1px solid rgba(129, 255, 251, 0.15);
 
      background: rgba(8, 11, 32, 0.38);
 
@@ -151,14 +151,14 @@ input {
 
      background:
           radial-gradient(circle,
-               #a044ed,
-               #351464 65%,
-               #171a4b);
+               #44ede7,
+               #146461 65%,
+               #174b49);
 
-     border: 1px solid #a16aff;
+     border: 1px solid #6afffa;
 
      box-shadow:
-          0 0 20px rgba(158, 63, 255, 0.55),
+          0 0 20px rgba(20, 184, 166, 0.55),
           inset 0 0 15px rgba(255, 255, 255, 0.1);
 }
 
@@ -200,7 +200,7 @@ input {
 
      background: transparent;
 
-     color: #a4acd0;
+     color: #a4d0cf;
 
      font-size: 12px;
 
@@ -210,7 +210,7 @@ input {
 .header-navigation button:hover {
      color: white;
 
-     background: rgba(91, 63, 177, 0.25);
+     background: rgba(63, 177, 173, 0.25);
 }
 
 .header-navigation button.active {
@@ -218,13 +218,13 @@ input {
 
      background:
           linear-gradient(140deg,
-               rgba(100, 59, 228, 0.55),
-               rgba(25, 43, 132, 0.6));
+               rgba(59, 228, 222, 0.55),
+               rgba(25, 132, 128, 0.6));
 
-     border-color: #7652e8;
+     border-color: #52e8e3;
 
      box-shadow:
-          0 0 18px rgba(87, 56, 221, 0.18);
+          0 0 18px rgba(56, 221, 216, 0.18);
 }
 
 .header-right {
@@ -260,11 +260,11 @@ input {
      width: 34px;
      height: 34px;
 
-     border: 1px solid rgba(136, 111, 220, 0.2);
+     border: 1px solid rgba(111, 220, 216, 0.2);
 
      border-radius: 9px;
 
-     background: rgba(29, 32, 73, 0.75);
+     background: rgba(29, 73, 72, 0.75);
 
      color: white;
 
@@ -274,7 +274,7 @@ input {
 }
 
 .window-btn:hover {
-     background: #573681;
+     background: #36817f;
 }
 
 /* ====================================
@@ -304,7 +304,7 @@ input {
 
      padding: 29px 13px 17px;
 
-     border-right: 1px solid rgba(139, 126, 213, 0.14);
+     border-right: 1px solid rgba(126, 213, 210, 0.14);
 }
 
 .sidebar-label,
@@ -350,7 +350,7 @@ input {
 
      background: transparent;
 
-     color: #aeb6d6;
+     color: #aed6d5;
 
      font-size: 12px;
 
@@ -360,21 +360,21 @@ input {
 .sidebar-links button:hover {
      color: white;
 
-     background: rgba(88, 56, 166, 0.27);
+     background: rgba(56, 166, 162, 0.27);
 }
 
 .sidebar-links button.selected {
      background:
           linear-gradient(120deg,
-               rgba(113, 56, 213, 0.53),
-               rgba(48, 44, 141, 0.45));
+               rgba(56, 213, 208, 0.53),
+               rgba(44, 141, 138, 0.45));
 
-     border-color: #7a4eff;
+     border-color: #4efff9;
 
      color: white;
 
      box-shadow:
-          0 0 18px rgba(97, 49, 215, 0.18);
+          0 0 18px rgba(49, 215, 209, 0.18);
 }
 
 .sidebar-icon {
@@ -394,10 +394,10 @@ input {
 
      background:
           linear-gradient(150deg,
-               rgba(75, 39, 151, 0.26),
-               rgba(18, 21, 60, 0.75));
+               rgba(39, 151, 147, 0.26),
+               rgba(18, 60, 59, 0.75));
 
-     border: 1px solid rgba(144, 98, 231, 0.22);
+     border: 1px solid rgba(45, 212, 191, 0.22);
 }
 
 .sidebar-mini-orb {
@@ -414,10 +414,10 @@ input {
      margin-bottom: 14px;
 
      background: linear-gradient(135deg,
-               #bd44fa,
-               #356dff);
+               #44faf4,
+               #35fff8);
 
-     box-shadow: 0 0 18px rgba(154, 60, 255, 0.5);
+     box-shadow: 0 0 18px rgba(20, 184, 166, 0.5);
 }
 
 .sidebar-footer strong {
@@ -439,11 +439,11 @@ input {
 .sidebar-footer>span {
      display: block;
 
-     border-top: 1px solid rgba(145, 123, 228, 0.14);
+     border-top: 1px solid rgba(123, 228, 225, 0.14);
 
      padding-top: 12px;
 
-     color: #bcaeff;
+     color: #aefffc;
 
      font-size: 10px;
 }
@@ -459,7 +459,7 @@ input {
 
      overflow: hidden;
 
-     border-right: 1px solid rgba(139, 126, 213, 0.14);
+     border-right: 1px solid rgba(126, 213, 210, 0.14);
 }
 
 /* ====================================
@@ -477,7 +477,7 @@ input {
 
      padding: 0 22px;
 
-     border-top: 1px solid rgba(139, 126, 213, 0.14);
+     border-top: 1px solid rgba(126, 213, 210, 0.14);
 
      color: #7c85aa;
 
@@ -522,9 +522,9 @@ input {
 
      background: rgba(17, 20, 49, 0.85);
 
-     border: 1px solid rgba(146, 119, 246, 0.28);
+     border: 1px solid rgba(119, 246, 242, 0.28);
 
-     color: #e8e8ff;
+     color: #e8fffe;
 
      font-size: 12px;
 }
@@ -545,9 +545,9 @@ input {
 
      border-radius: 50%;
 
-     background: #a46bff;
+     background: #2dd4bf;
 
-     box-shadow: 0 0 12px #a46bff;
+     box-shadow: 0 0 12px #2dd4bf;
 }
 
 .status-indicator.listening .status-dot {
@@ -561,8 +561,8 @@ input {
 }
 
 .status-indicator.thinking .status-dot {
-     background: #bd79ff;
-     box-shadow: 0 0 12px #bd79ff;
+     background: #5eead4;
+     box-shadow: 0 0 12px #5eead4;
 
      animation: statusPulse 1s infinite alternate;
 }
@@ -594,7 +594,7 @@ input {
 }
 
 .workspace-label {
-     color: #bb8aff;
+     color: #8afffb;
 
      font-size: 11px;
 
@@ -608,7 +608,7 @@ input {
 }
 
 .workspace-page>p {
-     color: #969ec3;
+     color: #96c3be;
 
      font-size: 13px;
 
@@ -641,10 +641,10 @@ input {
 
      background:
           linear-gradient(150deg,
-               rgba(54, 37, 120, 0.6),
+               rgba(37, 120, 117, 0.6),
                rgba(14, 18, 50, 0.75));
 
-     border: 1px solid rgba(154, 112, 255, 0.26);
+     border: 1px solid rgba(112, 255, 250, 0.26);
 
      border-radius: 16px;
 
@@ -654,7 +654,7 @@ input {
 .workspace-card:hover {
      transform: translateY(-3px);
 
-     border-color: #a56dff;
+     border-color: #6dfffa;
 }
 
 .workspace-card-icon {
@@ -664,7 +664,7 @@ input {
      display: grid;
      place-items: center;
 
-     background: #54347b;
+     background: #347b79;
 
      border-radius: 11px;
 }
@@ -674,7 +674,7 @@ input {
 }
 
 .workspace-card small {
-     color: #929ac5;
+     color: #92c5c3;
 
      font-size: 10px;
 }
@@ -686,7 +686,7 @@ input {
 
      border: 0;
 
-     color: #bf9dff;
+     color: #9dfffc;
 
      font-size: 12px;
 }
@@ -702,11 +702,11 @@ input {
 
      border: 1px dashed #5d5087;
 
-     background: rgba(30, 25, 70, 0.45);
+     background: rgba(25, 70, 69, 0.45);
 }
 
 .workspace-placeholder>span {
-     color: #be8bff;
+     color: #8bfffb;
 
      font-size: 30px;
 }
@@ -716,7 +716,7 @@ input {
 }
 
 .workspace-placeholder p {
-     color: #969ec3;
+     color: #96c3be;
 
      line-height: 1.6;
 
@@ -728,7 +728,7 @@ input {
 
      margin-top: 14px;
 
-     color: #c0a8ff;
+     color: #a8fffc;
 }
 
 .settings-grid {
@@ -744,9 +744,9 @@ input {
 
      border-radius: 12px;
 
-     border: 1px solid rgba(150, 105, 246, 0.25);
+     border: 1px solid rgba(105, 246, 241, 0.25);
 
-     background: rgba(45, 34, 98, 0.4);
+     background: rgba(34, 98, 96, 0.4);
 }
 
 .settings-grid span {
@@ -787,9 +787,9 @@ input {
 
      border-radius: 14px;
 
-     background: rgba(28, 25, 61, 0.97);
+     background: rgba(25, 61, 60, 0.97);
 
-     border: 1px solid #7953bf;
+     border: 1px solid #53bfbb;
 
      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6);
 
@@ -797,7 +797,7 @@ input {
 }
 
 .nexa-toast>span {
-     color: #b87cff;
+     color: #7cfffb;
 }
 
 .nexa-toast p {

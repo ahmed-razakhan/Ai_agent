@@ -15,7 +15,7 @@
      overflow: hidden;
 
      background: radial-gradient(ellipse at 50% 45%,
-               rgba(106, 34, 194, 0.19),
+               rgba(34, 194, 189, 0.19),
                transparent 53%);
 }
 
@@ -33,7 +33,7 @@
 
      padding: 18px 20px 0;
 
-     color: #8b93c0;
+     color: #8bc0bb;
 
      font-size: 10px;
      letter-spacing: 1px;
@@ -42,7 +42,7 @@
 }
 
 .orb-header span:first-child {
-     color: #b787ff;
+     color: #99f2de;
 }
 
 /* =========================================
@@ -71,9 +71,9 @@
      font-style: normal;
 
      background: linear-gradient(90deg,
-               #8bd9ff,
-               #b07bff,
-               #ff8bd6);
+               #8bf5e6,
+               #5eead4,
+               #ffdc8b);
 
      -webkit-background-clip: text;
      background-clip: text;
@@ -84,7 +84,7 @@
 .orb-introduction p {
      margin-top: 9px;
 
-     color: #939dc2;
+     color: #93c2bd;
 
      font-size: 12px;
      line-height: 1.5;
@@ -102,7 +102,7 @@
      aspect-ratio: 1;
 
      flex: 0 1 auto;
-     min-height: 0;
+     min-height: 120px;
 
      display: flex;
      align-items: center;
@@ -122,8 +122,8 @@
      border-radius: 50%;
 
      background: radial-gradient(circle,
-               rgba(143, 62, 255, 0.3),
-               rgba(85, 35, 192, 0.12),
+               rgba(45, 212, 191, 0.28),
+               rgba(15, 118, 110, 0.14),
                transparent 73%);
 
      filter: blur(27px);
@@ -149,13 +149,53 @@
 
      overflow: visible;
 
-     filter: drop-shadow(0 0 17px rgba(130, 56, 255, 0.35));
+     filter: drop-shadow(0 0 17px rgba(45, 212, 191, 0.35));
 
      transition: transform 0.15s ease-out;
 }
 
+/* three.js orb (see components/orbScene.js) */
+
+.orb-canvas-host {
+     position: absolute;
+     inset: 0;
+}
+
+.orb-canvas-host canvas {
+     width: 100%;
+     height: 100%;
+     display: block;
+}
+
+.orb-label {
+     position: absolute;
+     inset: 0;
+
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+     justify-content: center;
+
+     pointer-events: none;
+}
+
+.orb-label strong {
+     font-size: 40px;
+     font-weight: 700;
+     letter-spacing: 9px;
+     color: #ffffff;
+     text-shadow: 0 0 16px rgba(45, 212, 191, 0.7);
+}
+
+.orb-label small {
+     margin-top: 4px;
+     font-size: 9px;
+     letter-spacing: 4px;
+     color: #8fd9cc;
+}
+
 .orb-text text:first-child {
-     filter: drop-shadow(0 0 12px rgba(170, 95, 255, 0.8));
+     filter: drop-shadow(0 0 12px rgba(94, 234, 212, 0.8));
 }
 
 /* =========================================
@@ -187,10 +227,10 @@
      border-radius: 8px;
 
      background: linear-gradient(180deg,
-               #cf6aff,
+               #fbbf24,
                #4ec9ff);
 
-     box-shadow: 0 0 8px #527bff;
+     box-shadow: 0 0 8px #52fff9;
 
      transition: height 0.2s ease;
 }
@@ -247,16 +287,13 @@
 
      border-radius: 15px;
 
-     border: 1px solid rgba(149,
-               127,
-               241,
-               0.24);
+     border: 1px solid rgba(127, 241, 237, 0.24);
 
      background: linear-gradient(145deg,
-               rgba(36, 29, 82, 0.85),
+               rgba(29, 82, 80, 0.85),
                rgba(14, 17, 47, 0.85));
 
-     color: #d6d5f5;
+     color: #d5f5f4;
 
      font-size: 11px;
 
@@ -265,7 +302,7 @@
 
 .voice-control:hover {
      transform: translateY(-3px);
-     border-color: #a170ff;
+     border-color: #14b8a6;
 }
 
 .control-icon {
@@ -277,15 +314,12 @@
 
 .start-control {
      background: linear-gradient(135deg,
-               rgba(121, 43, 207, 0.6),
-               rgba(51, 38, 152, 0.65));
+               rgba(15, 118, 110, 0.6),
+               rgba(38, 152, 148, 0.65));
 
-     border-color: #a55bff;
+     border-color: #2dd4bf;
 
-     box-shadow: 0 0 20px rgba(139,
-               42,
-               245,
-               0.2);
+     box-shadow: 0 0 20px rgba(42, 245, 238, 0.2);
 }
 
 /* STOP BUTTON */
@@ -314,12 +348,9 @@
 /* PAUSE BUTTON */
 
 .mute-control {
-     border-color: rgba(92,
-               145,
-               255,
-               0.45);
+     border-color: rgba(92, 255, 250, 0.45);
 
-     color: #c4d7ff;
+     color: #cdeee8;
 }
 
 /* =========================================
@@ -333,7 +364,7 @@
 
      text-align: center;
 
-     color: #858bb3;
+     color: #85b3ae;
 
      font-size: 9px;
      letter-spacing: 1px;

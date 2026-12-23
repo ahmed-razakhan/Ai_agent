@@ -11,6 +11,8 @@ import fs from "fs";
 import path from "path";
 import { spawn } from "child_process";
 import { randomUUID } from "crypto";
+import Anthropic from "@anthropic-ai/sdk";
+import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const DATA_DIR = path.join(__dirname, "..", "data");
@@ -271,7 +273,7 @@ const MONEY_WORDS = /\b(paise|paisa|rupay|rupaye|rupee|rupees|rs|money|cash|bhej
 
 // Words that would promise something on your behalf.
 // Words that would promise something or claim availability on your behalf.
-const COMMIT_WORDS = /\b(i'?ll|i will|i'?m sending|will send|sending|bhej raha|bhej dunga|bhej doonga|pay|paying|paid|rupees|rupay|busy|free|available|be there|will come|i can|aaunga|aaoonga|aaoongaa|aa sakta|aa sakti|mil sakta|mil sakti|nahin aa|nahi aa)\b|₹/i;
+const COMMIT_WORDS = /\b(i'?ll|i will|i'?m sending|will send|sending|bhej raha|bhej dunga|bhej doonga|pay|paying|paid|rupees|rupay|busy|free|available|be there|will come|i can|aaunga|aaoonga|aaoongaa|aa sakta|aa sakti|mil sakta|mil sakti|nahin aa|nahi aa|sent|send|coming|come|reach|reached|yesterday|today|tomorrow|ago|milega|milegi|milunga|milenge|aaoge|kal|done|finished|ready|see you|meet|maybe|not sure|shayad|pata nahi)\b|₹/i;
 
 // Hinglish written in Roman letters. Used to check that the reply uses the same language.
 const HINGLISH = /\b(hai|hain|ho|hoon|kya|nhi|nahi|nahin|bhai|kal|kab|ka|ki|ke|ko|main|mein|tum|aap|theek|thik|thikee|bolna|ayega|aaoge|aaunga|ha|na|ri|bhi|toh|acha|achha|kaise|kese)\b/i;
@@ -318,6 +320,62 @@ function ownExamples(chat: any, limit = 10): string[] {
   return out;
 }
 
+// Claude writes the drafts when a key is set. The key lives in backend/data/claude.json
+// (git-ignored), or in the ANTHROPIC_API_KEY environment variable.
+const CLAUDE_FILE = path.join(DATA_DIR, "claude.json");
+const CLAUDE_MODEL = "claude-opus-5-6";
+const REPLY_SCHEMA = {
+  type: "object",
+  properties: { reply: { type: "string" } },
+  required: ["reply"],
+  additionalProperties: false,
+} as const;
+
+function claudeClient(): Anthropic | null {
+  let key = "";
+  try {
+    key = String(JSON.parse(fs.readFileSync(CLAUDE_FILE, "utf8")).api_key || "").trim();
+  } catch {
+    key = "";
+  }
+  if (key.startsWith("sk-ant-")) return new Anthropic({ apiKey: key });
+  if (process.env.ANTHROPIC_API_KEY) return new Anthropic();
+  return null;
+}
+
+async function claudeReply(client: Anthropic, userText: string): Promise<string | null> {
+  const response = await client.messages.parse({
+    model: CLAUDE_MODEL,
+    max_tokens: 4096,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: "user", content: userText }],
+    // Short replies need little thinking. Opus 5.6 always thinks, so effort is the control.
+    output_config: { effort: "low", format: jsonSchemaOutputFormat(REPLY_SCHEMA) },
+  });
+  if (response.stop_reason !== "end_turn") return null;
+  const parsed = response.parsed_output as { reply?: unknown } | null;
+  return typeof parsed?.reply === "string" ? parsed.reply : null;
+}
+
+async function localReply(ollama: any, model: string, userText: string): Promise<string | null> {
+  const response = await ollama.chat({
+    model,
+    think: false,
+    keep_alive: "30m",
+    format: REPLY_FORMAT,
+    options: { temperature: 0.4, num_predict: 200, num_ctx: 2048 },
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: userText },
+    ],
+  });
+  try {
+    return String(JSON.parse(String(response.message?.content || "")).reply || "");
+  } catch {
+    return null;
+  }
+}
+
 // Returns null when no safe reply should be offered.
 async function writeReply(
   ollama: any,
@@ -330,27 +388,22 @@ async function writeReply(
   const exampleBlock = examples.length
     ? "How Ahmed writes (copy his wording and tone, never the content):\n" + examples.map((e) => "- " + e).join("\n") + "\n\n"
     : "";
-  const response = await ollama.chat({
-    model,
-    think: false,
-    keep_alive: "30m",
-    format: REPLY_FORMAT,
-    options: { temperature: 0.4, num_predict: 200, num_ctx: 2048 },
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      {
-        role: "user",
-        content: `${exampleBlock}${transcript ? `Conversation (oldest first):\n${transcript}\n\n` : ""}The last message from ${sender} is:\n"""\n${incoming.slice(0, 1000)}\n"""\nWrite Ahmed's reply to it.`,
-      },
-    ],
-  });
-  let reply = "";
-  try {
-    reply = String(JSON.parse(String(response.message?.content || "")).reply || "");
-  } catch {
-    return null;
+  const userText = `${exampleBlock}${transcript ? `Conversation (oldest first):\n${transcript}\n\n` : ""}The last message from ${sender} is:\n"""\n${incoming.slice(0, 1000)}\n"""\nWrite Ahmed's reply to it.`;
+  // Claude when a key is set. If Claude cannot answer, the local model writes this draft instead.
+  const claude = claudeClient();
+  let raw: string | null = null;
+  if (claude) {
+    try {
+      raw = await claudeReply(claude, userText);
+    } catch (err: any) {
+      console.log(`NEXA drafts: Claude failed (${err?.name || "error"}), using the local model for this draft.`);
+      raw = await localReply(ollama, model, userText);
+    }
+  } else {
+    raw = await localReply(ollama, model, userText);
   }
-  reply = cleanDraft(reply);
+  if (!raw) return null;
+  const reply = cleanDraft(raw);
   // Refuse anything that reads like the model thinking out loud instead of a reply.
   if (!reply || /\b(the user|we are|let me think|okay, let)\b/i.test(reply)) return null;
   if (isRisky(reply, incoming)) return null;
@@ -393,6 +446,7 @@ async function sendGmail(draft: Draft, text: string) {
 // ----------------------------------------------------
 
 function registerDraftRoutes(app: Express, deps: { ollama: any; model: string }) {
+  console.log(`NEXA drafts: ${claudeClient() ? "Claude " + CLAUDE_MODEL : "local model " + deps.model}`);
   // If the backend stopped while a send was running, do not guess. Put it back
   // as a draft and say so, so you can check before sending again.
   const interrupted = loadDrafts();

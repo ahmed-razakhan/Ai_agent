@@ -4,6 +4,7 @@ import { execFile } from "child_process";
 import fs from "fs";
 import path from "path";
 import { registerDraftRoutes } from "./drafts";
+import { deviceRequestReply } from "./deviceReplies";
 
 // ========================================
 // NEXA AI BACKEND
@@ -329,6 +330,16 @@ function fastReply(
     )
   ) {
     return "Namaste! Batao, kya madad chahiye?";
+  }
+
+  // -------------------------------------
+  // DEVICE AND RADIO REQUESTS
+  // -------------------------------------
+
+  const deviceReply = deviceRequestReply(text);
+
+  if (deviceReply) {
+    return deviceReply;
   }
 
   return null;

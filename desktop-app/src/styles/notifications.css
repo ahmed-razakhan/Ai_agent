@@ -35,7 +35,7 @@
 
      background: transparent;
 
-     color: #a985ff;
+     color: #5eead4;
 
      white-space: nowrap;
 
@@ -81,9 +81,9 @@
 
      border-radius: 11px;
 
-     border: 1px solid rgba(135, 119, 212, 0.19);
+     border: 1px solid rgba(119, 212, 209, 0.19);
 
-     background: rgba(28, 29, 71, 0.56);
+     background: rgba(28, 71, 70, 0.56);
 
      color: white;
 
@@ -93,9 +93,9 @@
 }
 
 .notification-item:hover {
-     background: rgba(58, 42, 123, 0.56);
+     background: rgba(42, 123, 120, 0.56);
 
-     border-color: rgba(162, 112, 255, 0.55);
+     border-color: rgba(112, 255, 250, 0.55);
 }
 
 .notification-icon {
@@ -122,21 +122,21 @@
 
 .notification-icon.instagram {
      background: linear-gradient(135deg,
-               #ed3eb0,
-               #7b35d9,
+               #edb93e,
+               #35d9d4,
                #ff9b37);
 }
 
 .notification-icon.orders {
      background: linear-gradient(135deg,
                #3ea0fa,
-               #2641b1);
+               #26b1ac);
 }
 
 .notification-icon.gmail {
      background: linear-gradient(135deg,
                #ef4b85,
-               #8237db);
+               #37dbd6);
 }
 
 .notification-text {
@@ -156,13 +156,13 @@
 
      margin-top: 6px;
 
-     color: #929fc5;
+     color: #92c5bf;
 
      font-size: 10px;
 }
 
 .notification-arrow {
-     color: #957ecc;
+     color: #95cfc3;
 
      font-size: 18px;
 }
@@ -178,7 +178,7 @@
 
      margin: 24px 0;
 
-     background: rgba(137, 117, 218, 0.18);
+     background: rgba(117, 218, 215, 0.18);
 }
 
 .quick-actions-header {
@@ -214,11 +214,11 @@
 
      border-radius: 12px;
 
-     border: 1px solid rgba(134, 113, 223, 0.25);
+     border: 1px solid rgba(113, 223, 219, 0.25);
 
-     background: rgba(36, 30, 80, 0.55);
+     background: rgba(30, 80, 78, 0.55);
 
-     color: #dcdcf4;
+     color: #dcf4f3;
 
      font-size: 10px;
 
@@ -228,7 +228,7 @@
 .quick-links button:hover {
      transform: translateY(-3px);
 
-     border-color: #9a6fff;
+     border-color: #14b8a6;
 }
 
 .quick-links button span {
@@ -256,7 +256,7 @@
 .instagram-icon {
      background: linear-gradient(135deg,
                #f9349d,
-               #8b3cf1);
+               #0f766e);
 }
 
 /* ====================================
@@ -284,23 +284,23 @@
 
      border-radius: 10px;
 
-     border: 1px solid rgba(134, 113, 223, 0.18);
+     border: 1px solid rgba(113, 223, 219, 0.18);
 
-     background: rgba(27, 30, 74, 0.62);
+     background: rgba(27, 74, 72, 0.62);
 
-     color: #c6c8e8;
+     color: #c6e8e2;
 
      transition: 0.2s;
 }
 
 .desktop-apps button:hover {
-     background: #342b77;
+     background: #2b7774;
 
-     border-color: #9a71ef;
+     border-color: #2dd4bf;
 }
 
 .desktop-apps button>span {
-     color: #b67aff;
+     color: #fcd34d;
 
      font-size: 24px;
 }
@@ -318,7 +318,7 @@
 
      color: #747eac;
 
-     border-top: 1px solid rgba(137, 117, 218, 0.13);
+     border-top: 1px solid rgba(117, 218, 215, 0.13);
 
      font-size: 10px;
 

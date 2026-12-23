@@ -4,40 +4,40 @@
 ========================================= */
 
 :root {
-     --mk-bg: #070818;
-     --mk-panel: rgba(16, 14, 40, 0.72);
-     --mk-panel-2: rgba(24, 20, 56, 0.7);
-     --mk-line: rgba(139, 92, 246, 0.28);
-     --mk-violet: #8b5cf6;
-     --mk-fuchsia: #d946ef;
-     --mk-cyan: #22d3ee;
-     --mk-text: #eef0ff;
-     --mk-muted: #8b8fb8;
-     --mk-grad: linear-gradient(135deg, #7c5cff, #c44dff 60%, #ff4fb8);
+     --mk-bg: #04100f;
+     --mk-panel: rgba(6, 26, 28, 0.72);
+     --mk-panel-2: rgba(6, 32, 34, 0.7);
+     --mk-line: rgba(45, 212, 191, 0.28);
+     --mk-violet: #2dd4bf;
+     --mk-fuchsia: #fbbf24;
+     --mk-cyan: #5eead4;
+     --mk-text: #effff9;
+     --mk-muted: #8fb9b3;
+     --mk-grad: linear-gradient(135deg, #14b8a6, #f59e0b 60%, #fcd34d);
 }
 
 /* ---------- Window ---------- */
 
 .nexa-window {
-     border: 1px solid rgba(139, 92, 246, 0.35);
+     border: 1px solid rgba(45, 212, 191, 0.35);
      border-radius: 22px;
      background:
-          radial-gradient(ellipse at 50% 35%, rgba(124, 92, 255, 0.22), transparent 55%),
-          radial-gradient(ellipse at 100% 100%, rgba(217, 70, 239, 0.12), transparent 45%),
-          linear-gradient(160deg, #0b0c24, #070818 60%, #0c0a22);
-     box-shadow: 0 0 60px rgba(124, 92, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+          radial-gradient(ellipse at 50% 35%, rgba(20, 184, 166, 0.22), transparent 55%),
+          radial-gradient(ellipse at 100% 100%, rgba(251, 191, 36, 0.12), transparent 45%),
+          linear-gradient(160deg, #0b0c24, #04100f 60%, #0c0a22);
+     box-shadow: 0 0 60px rgba(20, 184, 166, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .nexa-window::before {
      background-image:
-          linear-gradient(rgba(139, 92, 246, 0.06) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
+          linear-gradient(rgba(45, 212, 191, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(45, 212, 191, 0.06) 1px, transparent 1px);
      background-size: 40px 40px;
      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%);
 }
 
 .nexa-window::after {
-     background: linear-gradient(180deg, transparent, rgba(34, 211, 238, 0.06), transparent);
+     background: linear-gradient(180deg, transparent, rgba(94, 234, 212, 0.06), transparent);
 }
 
 /* ---------- Header ---------- */
@@ -46,7 +46,7 @@
      height: 78px;
      min-height: 78px;
      padding: 0 22px;
-     border-bottom: 1px solid rgba(139, 92, 246, 0.18);
+     border-bottom: 1px solid rgba(45, 212, 191, 0.18);
      background: transparent;
 }
 
@@ -61,7 +61,7 @@
      border: none;
      border-radius: 14px;
      background: var(--mk-grad);
-     box-shadow: 0 0 24px rgba(196, 77, 255, 0.55);
+     box-shadow: 0 0 24px rgba(251, 191, 36, 0.55);
      color: #fff;
 }
 
@@ -69,7 +69,7 @@
      font-size: 24px;
      font-weight: 800;
      letter-spacing: 0.5px;
-     background: linear-gradient(90deg, #fff, #d7c6ff);
+     background: linear-gradient(90deg, #fff, #c6fffd);
      -webkit-background-clip: text;
      background-clip: text;
      color: transparent;
@@ -86,8 +86,8 @@
      gap: 4px;
      padding: 6px;
      border-radius: 999px;
-     border: 1px solid rgba(139, 92, 246, 0.3);
-     background: rgba(20, 18, 48, 0.7);
+     border: 1px solid rgba(45, 212, 191, 0.3);
+     background: rgba(6, 30, 32, 0.7);
 }
 
 .header-navigation button {
@@ -95,7 +95,7 @@
      border: none;
      border-radius: 999px;
      background: transparent;
-     color: #c9cbe8;
+     color: #c9e8e7;
      font-size: 15px;
 }
 
@@ -106,7 +106,7 @@
 .header-navigation button.active {
      background: var(--mk-grad);
      color: #fff;
-     box-shadow: 0 0 22px rgba(196, 77, 255, 0.5);
+     box-shadow: 0 0 22px rgba(251, 191, 36, 0.5);
 }
 
 .header-right {
@@ -121,16 +121,16 @@
      align-items: center;
      justify-content: center;
      border-radius: 50%;
-     border: 1px solid rgba(139, 92, 246, 0.3);
-     background: rgba(20, 18, 48, 0.7);
-     color: #e6e4ff;
+     border: 1px solid rgba(45, 212, 191, 0.3);
+     background: rgba(6, 30, 32, 0.7);
+     color: #e0fbf4;
      position: relative;
 }
 
 .icon-btn:hover,
 .window-btn:hover {
      border-color: var(--mk-cyan);
-     box-shadow: 0 0 14px rgba(34, 211, 238, 0.3);
+     box-shadow: 0 0 14px rgba(94, 234, 212, 0.3);
 }
 
 .icon-btn.has-dot::after {
@@ -154,9 +154,9 @@
      justify-content: center;
      font-weight: 700;
      color: #fff;
-     background: linear-gradient(135deg, #5b3ee0, #2a1b6e);
+     background: linear-gradient(135deg, #3ee0db, #1b6e6b);
      border: 2px solid var(--mk-cyan);
-     box-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
+     box-shadow: 0 0 16px rgba(94, 234, 212, 0.45);
 }
 
 /* ---------- Sidebar ---------- */
@@ -165,7 +165,7 @@
      width: 228px;
      padding: 18px 14px;
      border-radius: 18px;
-     border: 1px solid rgba(139, 92, 246, 0.22);
+     border: 1px solid rgba(45, 212, 191, 0.22);
      background: var(--mk-panel);
      backdrop-filter: blur(14px);
      -webkit-backdrop-filter: blur(14px);
@@ -199,27 +199,27 @@
      border: 1px solid transparent;
      border-radius: 12px;
      background: transparent;
-     color: #d8d9f2;
+     color: #d4f3ec;
      font-size: 15px;
      text-align: left;
 }
 
 .sidebar-links button:hover {
-     background: rgba(139, 92, 246, 0.1);
+     background: rgba(45, 212, 191, 0.1);
 }
 
 .sidebar-links button.selected {
      background: var(--mk-grad);
      border-color: rgba(255, 255, 255, 0.15);
      color: #fff;
-     box-shadow: 0 0 20px rgba(196, 77, 255, 0.4);
+     box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
 }
 
 .sidebar-icon {
      width: 22px;
      display: inline-flex;
      justify-content: center;
-     color: #bcb3ff;
+     color: #b3fffc;
 }
 
 .sidebar-links button.selected .sidebar-icon {
@@ -230,8 +230,8 @@
      margin-top: auto;
      padding: 16px;
      border-radius: 16px;
-     border: 1px solid rgba(139, 92, 246, 0.35);
-     background: linear-gradient(160deg, rgba(60, 30, 120, 0.4), rgba(20, 14, 50, 0.6));
+     border: 1px solid rgba(45, 212, 191, 0.35);
+     background: linear-gradient(160deg, rgba(12, 60, 60, 0.4), rgba(6, 26, 28, 0.6));
      display: flex;
      flex-direction: column;
      gap: 6px;
@@ -265,14 +265,14 @@
      justify-content: center;
      background: var(--mk-grad);
      color: #fff;
-     box-shadow: 0 0 18px rgba(196, 77, 255, 0.5);
+     box-shadow: 0 0 18px rgba(251, 191, 36, 0.5);
 }
 
 /* ---------- Centre: hero ---------- */
 
 .center-panel {
      border-radius: 22px;
-     border: 1px solid rgba(139, 92, 246, 0.25);
+     border: 1px solid rgba(45, 212, 191, 0.25);
      background: var(--mk-panel);
      backdrop-filter: blur(14px);
      -webkit-backdrop-filter: blur(14px);
@@ -308,7 +308,7 @@
      display: inline-flex;
      align-items: center;
      gap: 8px;
-     color: #c9b5ff;
+     color: #9ff0dc;
      font-size: 12px;
      letter-spacing: 2px;
 }
@@ -319,11 +319,11 @@
      top: 6px;
      padding: 6px 12px;
      border-radius: 10px;
-     border: 1px solid rgba(139, 92, 246, 0.35);
-     color: #c9b5ff;
+     border: 1px solid rgba(45, 212, 191, 0.35);
+     color: #9ff0dc;
      font-size: 11px;
      letter-spacing: 1px;
-     background: rgba(20, 18, 48, 0.6);
+     background: rgba(6, 30, 32, 0.6);
 }
 
 .hero-title h1 {
@@ -336,7 +336,7 @@
 
 .hero-title h1 em {
      font-style: normal;
-     background: linear-gradient(90deg, #7c9cff, #c44dff, #ff4fb8);
+     background: linear-gradient(90deg, #7cfffb, #f59e0b, #fcd34d);
      -webkit-background-clip: text;
      background-clip: text;
      color: transparent;
@@ -344,7 +344,7 @@
 
 .hero-title p {
      margin-top: 8px;
-     color: #b8b9d9;
+     color: #b8d9d8;
      font-size: 15px;
 }
 
@@ -376,18 +376,18 @@
      gap: 6px;
      padding: 16px 12px;
      border-radius: 16px;
-     border: 1px solid rgba(139, 92, 246, 0.3);
-     background: rgba(20, 18, 48, 0.6);
+     border: 1px solid rgba(45, 212, 191, 0.3);
+     background: rgba(6, 30, 32, 0.6);
      color: #fff;
 }
 
 .hero-actions button:hover {
      border-color: var(--mk-cyan);
-     box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+     box-shadow: 0 0 18px rgba(94, 234, 212, 0.25);
 }
 
 .hero-actions button .nx-icon {
-     color: #c9b5ff;
+     color: #9ff0dc;
 }
 
 .hero-actions strong {
@@ -408,11 +408,11 @@
      gap: 14px;
      padding: 10px 26px 10px 10px;
      border-radius: 999px;
-     border: 1px solid rgba(196, 77, 255, 0.55);
-     background: rgba(20, 18, 48, 0.75);
-     color: #e8e6ff;
+     border: 1px solid rgba(251, 191, 36, 0.55);
+     background: rgba(6, 30, 32, 0.75);
+     color: #e6fffe;
      font-size: 16px;
-     box-shadow: 0 0 24px rgba(196, 77, 255, 0.25);
+     box-shadow: 0 0 24px rgba(251, 191, 36, 0.25);
 }
 
 .talk-mic {
@@ -424,14 +424,14 @@
      justify-content: center;
      background: var(--mk-grad);
      color: #fff;
-     box-shadow: 0 0 18px rgba(196, 77, 255, 0.6);
+     box-shadow: 0 0 18px rgba(251, 191, 36, 0.6);
 }
 
 /* ---------- Chat panel ---------- */
 
 .chat-panel {
      border-radius: 22px;
-     border: 1px solid rgba(139, 92, 246, 0.25);
+     border: 1px solid rgba(45, 212, 191, 0.25);
      background: var(--mk-panel);
      backdrop-filter: blur(14px);
      -webkit-backdrop-filter: blur(14px);
@@ -453,35 +453,35 @@
 
 .ai-badge {
      border-radius: 999px;
-     border: 1px solid rgba(34, 211, 238, 0.45);
+     border: 1px solid rgba(94, 234, 212, 0.45);
      color: #bdf6ff;
-     background: rgba(34, 211, 238, 0.08);
+     background: rgba(94, 234, 212, 0.08);
 }
 
 .message-bubble {
      border-radius: 16px;
-     background: rgba(28, 24, 66, 0.8);
-     border: 1px solid rgba(139, 92, 246, 0.25);
+     background: rgba(6, 34, 36, 0.8);
+     border: 1px solid rgba(45, 212, 191, 0.25);
      box-shadow: none;
 }
 
 .chat-quick-actions button {
      border-radius: 999px;
-     border: 1px solid rgba(139, 92, 246, 0.3);
-     background: rgba(20, 18, 48, 0.6);
+     border: 1px solid rgba(45, 212, 191, 0.3);
+     background: rgba(6, 30, 32, 0.6);
 }
 
 .chat-input {
      border-radius: 999px;
-     border: 1px solid rgba(139, 92, 246, 0.4);
-     background: rgba(20, 18, 48, 0.8);
+     border: 1px solid rgba(45, 212, 191, 0.4);
+     background: rgba(6, 30, 32, 0.8);
      box-shadow: none;
 }
 
 .chat-input button {
      border-radius: 50%;
      background: var(--mk-grad);
-     box-shadow: 0 0 16px rgba(196, 77, 255, 0.5);
+     box-shadow: 0 0 16px rgba(251, 191, 36, 0.5);
 }
 
 /* ---------- Right column ---------- */
@@ -502,7 +502,7 @@
 
 .right-panel > * {
      border-radius: 18px;
-     border: 1px solid rgba(139, 92, 246, 0.25);
+     border: 1px solid rgba(45, 212, 191, 0.25);
      background: var(--mk-panel);
      padding: 14px;
 }
@@ -512,8 +512,8 @@
 }
 
 .notification-item {
-     border: 1px solid rgba(139, 92, 246, 0.2);
-     background: rgba(20, 18, 48, 0.6);
+     border: 1px solid rgba(45, 212, 191, 0.2);
+     background: rgba(6, 30, 32, 0.6);
 }
 
 /* ---------- Footer ---------- */
@@ -557,7 +557,7 @@
      min-height: 0;
      overflow: hidden;
      border-radius: 22px;
-     border: 1px solid rgba(139, 92, 246, 0.25);
+     border: 1px solid rgba(45, 212, 191, 0.25);
      background: var(--mk-panel);
      backdrop-filter: blur(14px);
      -webkit-backdrop-filter: blur(14px);
@@ -574,7 +574,7 @@
      display: flex;
      gap: 12px;
      align-items: flex-start;
-     color: #c9b5ff;
+     color: #9ff0dc;
 }
 
 .inbox-title h2 {
@@ -600,16 +600,16 @@
      gap: 10px;
      padding: 11px 12px;
      border-radius: 14px;
-     border: 1px solid rgba(139, 92, 246, 0.2);
-     background: rgba(20, 18, 48, 0.6);
-     color: #e6e4ff;
+     border: 1px solid rgba(45, 212, 191, 0.2);
+     background: rgba(6, 30, 32, 0.6);
+     color: #e0fbf4;
      text-align: left;
 }
 
 .inbox-sources button.active {
      background: var(--mk-grad);
      border-color: transparent;
-     box-shadow: 0 0 18px rgba(196, 77, 255, 0.4);
+     box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
 }
 
 .inbox-sources span {
@@ -640,7 +640,7 @@
 }
 
 .inbox-brand.wa { background: #25d366; }
-.inbox-brand.ig { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); }
+.inbox-brand.ig { background: linear-gradient(135deg, #f58529, #dd2a7b, #34afab); }
 .inbox-brand.gm { background: #ea4335; }
 
 .inbox-actions {
@@ -662,9 +662,9 @@
      gap: 10px;
      padding: 10px 12px;
      border-radius: 12px;
-     border: 1px solid rgba(139, 92, 246, 0.25);
-     background: rgba(20, 18, 48, 0.6);
-     color: #e6e4ff;
+     border: 1px solid rgba(45, 212, 191, 0.25);
+     background: rgba(6, 30, 32, 0.6);
+     color: #e0fbf4;
      font-size: 14px;
      text-align: left;
 }
@@ -685,8 +685,8 @@
      gap: 8px;
      padding: 10px 12px;
      border-radius: 999px;
-     border: 1px solid rgba(139, 92, 246, 0.3);
-     background: rgba(20, 18, 48, 0.7);
+     border: 1px solid rgba(45, 212, 191, 0.3);
+     background: rgba(6, 30, 32, 0.7);
      color: var(--mk-muted);
 }
 
@@ -712,12 +712,12 @@
 }
 
 .inbox-row:hover {
-     background: rgba(139, 92, 246, 0.08);
+     background: rgba(45, 212, 191, 0.08);
 }
 
 .inbox-row.selected {
-     background: rgba(139, 92, 246, 0.16);
-     border-color: rgba(196, 77, 255, 0.5);
+     background: rgba(45, 212, 191, 0.16);
+     border-color: rgba(251, 191, 36, 0.5);
 }
 
 .inbox-avatar {
@@ -730,7 +730,7 @@
      font-weight: 700;
      color: #fff;
      flex-shrink: 0;
-     background: #3b3670;
+     background: #36706e;
 }
 
 .inbox-avatar.gm { background: #ea4335; }
@@ -825,12 +825,12 @@
 }
 
 .email-snippet {
-     color: #d8d9f2;
+     color: #d4f3ec;
      line-height: 1.6;
      padding: 14px;
      border-radius: 14px;
-     background: rgba(28, 24, 66, 0.7);
-     border: 1px solid rgba(139, 92, 246, 0.25);
+     background: rgba(6, 34, 36, 0.7);
+     border: 1px solid rgba(45, 212, 191, 0.25);
 }
 
 .email-note {
@@ -852,13 +852,13 @@
 .wa-thread { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; }
 .wa-thread-head { display: flex; gap: 12px; align-items: center; }
 .wa-thread-head strong { display: block; color: #fff; }
-.wa-thread-head small { color: rgba(220, 215, 255, 0.6); }
+.wa-thread-head small { color: rgba(214, 250, 240, 0.6); }
 .wa-thread-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
 .wa-bubble { align-self: flex-start; max-width: 78%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.08); }
-.wa-bubble.me { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: rgba(139, 92, 246, 0.28); }
-.wa-bubble small { display: block; color: #c4b5fd; font-size: 11px; margin-bottom: 2px; }
-.wa-bubble p { margin: 0; color: #f1efff; font-size: 13px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
-.wa-bubble time { display: block; margin-top: 4px; font-size: 10px; color: rgba(220, 215, 255, 0.5); text-align: right; }
+.wa-bubble.me { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: rgba(45, 212, 191, 0.28); }
+.wa-bubble small { display: block; color: #99f2de; font-size: 11px; margin-bottom: 2px; }
+.wa-bubble p { margin: 0; color: #effffe; font-size: 13px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+.wa-bubble time { display: block; margin-top: 4px; font-size: 10px; color: rgba(214, 250, 240, 0.5); text-align: right; }
 
 /* WHATSAPP LOOK (dark theme like WhatsApp Web). Overrides the WhatsApp block above. */
 .inbox-detail:has(.wa-thread) { background: #0b141a; border: 1px solid rgba(0, 168, 132, 0.18); padding: 0; overflow: hidden; }
@@ -878,15 +878,15 @@
 .wa-footer button { border: 0; border-radius: 999px; padding: 8px 16px; background: #00a884; color: #0b141a; font-weight: 600; cursor: pointer; }
 
 /* NEXA DRAFTS (nothing is sent until you press Send and confirm) */
-.draft-card { margin: 10px 14px; padding: 12px; border-radius: 14px; background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(196, 77, 255, 0.45); display: flex; flex-direction: column; gap: 8px; }
+.draft-card { margin: 10px 14px; padding: 12px; border-radius: 14px; background: rgba(45, 212, 191, 0.16); border: 1px solid rgba(251, 191, 36, 0.45); display: flex; flex-direction: column; gap: 8px; }
 .draft-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.draft-head strong { color: #f5f3ff; font-size: 13px; }
-.draft-head span { color: #c4b5fd; font-size: 11px; }
-.draft-card textarea { width: 100%; box-sizing: border-box; resize: vertical; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(7, 8, 24, 0.7); color: #f5f3ff; padding: 8px 10px; font: inherit; font-size: 13px; }
-.draft-note { margin: 0; color: #c4b5fd; font-size: 12px; }
+.draft-head strong { color: #effff9; font-size: 13px; }
+.draft-head span { color: #99f2de; font-size: 11px; }
+.draft-card textarea { width: 100%; box-sizing: border-box; resize: vertical; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(4, 14, 16, 0.7); color: #effff9; padding: 8px 10px; font: inherit; font-size: 13px; }
+.draft-note { margin: 0; color: #99f2de; font-size: 12px; }
 .draft-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-.draft-actions button, .draft-empty button { border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); color: #f5f3ff; border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
-.draft-actions button.send { background: linear-gradient(135deg, #7c5cff, #d946ef); border-color: transparent; font-weight: 600; }
+.draft-actions button, .draft-empty button { border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); color: #effff9; border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
+.draft-actions button.send { background: linear-gradient(135deg, #14b8a6, #fbbf24); border-color: transparent; font-weight: 600; }
 .draft-actions button:disabled { opacity: 0.5; cursor: default; }
 .draft-empty { margin: 10px 14px; }
-.draft-pill { margin-left: 6px; font-style: normal; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(196, 77, 255, 0.25); color: #f5d0fe; }
+.draft-pill { margin-left: 6px; font-style: normal; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(251, 191, 36, 0.25); color: #d0fefc; }
