@@ -7,7 +7,7 @@
 // action router before a message ever reaches the AI.
 
 const RADIO_WORDS =
-  /\b(bluetooth|blue\s?tooth|wi-?fi|wifi|wy\s?fi|why\s?fi|hotspot|wireless)\b/;
+  /\b(bl[a-z]*\s?to+th?|wi-?fi|wifi|wy\s?fi|why\s?fi|hotspot|wireless)\b/;
 
 const DEVICE_WORDS =
   /\b(connect|connecting|connected|pair|pairing|paired|reconnect|forget|device|devices)\b/;

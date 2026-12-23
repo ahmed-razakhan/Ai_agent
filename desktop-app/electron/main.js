@@ -803,6 +803,67 @@ function stopBackendOnQuit() {
 app.on("will-quit", stopBackendOnQuit);
 
 // =====================================================
+// WHATSAPP BRIDGE (saves recent chats; send service on port 3004)
+// =====================================================
+
+const BRIDGE_DIR = path.join(ROOT, "whatsapp-bridge");
+
+const BRIDGE_PORT = 3004;
+
+const BRIDGE_LOG = path.join(ROOT, "nexa-whatsapp-bridge.log");
+
+// The bridge process started by this app, if any.
+let bridgeChild = null;
+
+// Any answer on the bridge port means a bridge is already running.
+function bridgeIsUp() {
+  return new Promise((resolve) => {
+    const request = http.get(
+      { host: "127.0.0.1", port: BRIDGE_PORT, path: "/", timeout: 1500 },
+      (response) => {
+        response.resume();
+        resolve(true);
+      },
+    );
+
+    request.on("error", () => resolve(false));
+
+    request.on("timeout", () => {
+      request.destroy();
+      resolve(false);
+    });
+  });
+}
+
+function startWhatsappBridge() {
+  const log = fs.openSync(BRIDGE_LOG, "a");
+
+  bridgeChild = spawn("cmd.exe", ["/d", "/s", "/c", "node bridge.mjs"], {
+    cwd: BRIDGE_DIR,
+    windowsHide: true,
+    stdio: ["ignore", log, log],
+  });
+
+  bridgeChild.on("exit", () => {
+    bridgeChild = null;
+  });
+
+  bridgeChild.on("error", () => {
+    bridgeChild = null;
+  });
+}
+
+function stopBridgeOnQuit() {
+  if (bridgeChild && bridgeChild.pid) {
+    spawn("taskkill", ["/PID", String(bridgeChild.pid), "/T", "/F"], {
+      windowsHide: true,
+    });
+  }
+}
+
+app.on("will-quit", stopBridgeOnQuit);
+
+// =====================================================
 // ELECTRON STARTUP
 // =====================================================
 
@@ -813,6 +874,11 @@ if (hasLock) {
     // Start the NEXA backend if nothing is answering on its port yet.
     backendIsUp().then((up) => {
       if (!up) startBackend();
+    });
+
+    // Start the WhatsApp bridge too, so new messages are saved while NEXA runs.
+    bridgeIsUp().then((up) => {
+      if (!up) startWhatsappBridge();
     });
 
     // -------------------------------------

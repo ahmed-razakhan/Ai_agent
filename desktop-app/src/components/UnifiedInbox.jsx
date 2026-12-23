@@ -224,6 +224,14 @@ export default function UnifiedInbox({ messages, status, onSend, onWebsite }) {
     refreshDrafts();
   }, [loadGmail, loadWhatsapp, refreshDrafts]);
 
+  // After a WhatsApp send, the bridge saves the sent message about a second later,
+  // so load the chats again straight away and once more after that.
+  const refreshWhatsapp = useCallback(() => {
+    refreshDrafts();
+    loadWhatsapp();
+    setTimeout(loadWhatsapp, 1500);
+  }, [loadWhatsapp, refreshDrafts]);
+
   // The open draft for a WhatsApp chat (by chat id) or a Gmail message (by message id).
   const openDraft = (source, id) => {
     if (!id) return undefined;
@@ -259,8 +267,13 @@ export default function UnifiedInbox({ messages, status, onSend, onWebsite }) {
   useEffect(() => {
     refreshAll();
     const timer = setInterval(refreshAll, 60000);
-    return () => clearInterval(timer);
-  }, [refreshAll]);
+    // New WhatsApp messages arrive all day, so check the bridge's saved chats every 5 seconds.
+    const whatsappTimer = setInterval(loadWhatsapp, 5000);
+    return () => {
+      clearInterval(timer);
+      clearInterval(whatsappTimer);
+    };
+  }, [refreshAll, loadWhatsapp]);
 
   const lastNexa = [...messages].reverse().find((m) => m.role === "nexa");
   const nexaItem = {
@@ -373,7 +386,7 @@ export default function UnifiedInbox({ messages, status, onSend, onWebsite }) {
             <DraftCard
               key={openDraft("whatsapp", item.id).id}
               draft={openDraft("whatsapp", item.id)}
-              onChanged={refreshDrafts}
+              onChanged={refreshWhatsapp}
             />
           ) : item.chat.messages.some((m) => !m.fromMe) ? (
             <div className="draft-empty">

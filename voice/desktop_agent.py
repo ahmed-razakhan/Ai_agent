@@ -46,8 +46,13 @@ def screenshot() -> str:
     folder = FileController().roots['pictures'] / 'NEXA Screenshots'
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"NEXA-{time.strftime('%Y%m%d-%H%M%S')}.png"
-    _gui().screenshot().save(str(target))
-    return f'Screenshot saved to {target}.'
+    # Full screen: capture every monitor, not only the main one.
+    try:
+        image = _gui().screenshot(allScreens=True)
+    except TypeError:
+        image = _gui().screenshot()
+    image.save(str(target))
+    return f'Full screen screenshot saved to {target}.'
 
 
 def scroll(direction: str, steps: int = 4) -> str:

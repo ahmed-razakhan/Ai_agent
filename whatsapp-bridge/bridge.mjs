@@ -235,7 +235,8 @@ http
     try {
       const { jid, text } = JSON.parse(await readBody(request));
 
-      if (typeof jid !== "string" || !(jid.endsWith("@s.whatsapp.net") || jid.endsWith("@g.us"))) {
+      // "@lid" is how WhatsApp now addresses many contacts; NEXA's chats use it too.
+      if (typeof jid !== "string" || !(jid.endsWith("@s.whatsapp.net") || jid.endsWith("@g.us") || jid.endsWith("@lid"))) {
         return reply(400, { ok: false, error: "Bad recipient." });
       }
       if (typeof text !== "string" || !text.trim() || text.length > 1000) {
@@ -245,7 +246,10 @@ http
         return reply(503, { ok: false, error: "WhatsApp is not connected in the bridge window." });
       }
 
-      await currentSock.sendMessage(jid, { text });
+      // Show the sent message in NEXA at once. WhatsApp's own copy comes back
+      // later and is skipped as a duplicate, because addMessage checks the id.
+      const sent = await currentSock.sendMessage(jid, { text });
+      if (sent) addMessage(sent);
       return reply(200, { ok: true });
     } catch {
       return reply(500, { ok: false, error: "The bridge could not send the message." });

@@ -469,12 +469,16 @@ class ActionRouter:
             self.memory.pending_close = name
             return ActionResult(True, f'Close {name}? Please say yes to confirm or no to cancel. Unsaved changes may need your attention.')
 
-        if re.fullmatch(r'(?:take|capture)(?:\s+a)?\s+screenshot', p):
+        # "take a screenshot", "take ss", "take full screen ss", "screenshot" and similar.
+        shot = r'(?:screenshot|screen\s?shot|ss|s\s+s)'
+        if (re.fullmatch(rf'(?:please\s+)?(?:take|capture|make)\s+(?:a\s+|the\s+|full\s+(?:screen\s+)?)*{shot}(?:\s+please)?', p)
+                or re.fullmatch(r'(?:please\s+)?(?:full\s+)?screenshot', p)):
             return ActionResult(True, screenshot())
 
         # Wi-Fi / Bluetooth on or off: "turn on wifi", "switch off bluetooth".
-        radio_words = r'(wi[\s-]?fi|why\s?fi|wy\s?fi|wireless|blue\s?tooth)'
-        # Speech recognition often drops "turn" and hears "off" as "of", so the lead word is optional.
+        radio_words = r'(wi[\s-]?fi|why\s?fi|wy\s?fi|wireless|bl[a-z]*\s?to+th?)'
+        # Speech recognition often drops "turn", hears "off" as "of", and mangles
+        # "Bluetooth" (for example "blurtooth"), so the lead word is optional.
         radio_lead = r'(?:please\s+)?(?:(?:turn|switch|put|set)\s+)?'
         radio = (re.fullmatch(rf'{radio_lead}(on|off|of)\s+(?:the\s+)?{radio_words}', p)
                  or re.fullmatch(rf'{radio_lead}(?:the\s+)?{radio_words}\s+(on|off|of)', p))
@@ -482,12 +486,18 @@ class ActionRouter:
             state = next(g for g in radio.groups() if g in ('on', 'off', 'of'))
             state = 'off' if state == 'of' else state
             word = next(g for g in radio.groups() if g and g not in ('on', 'off', 'of'))
-            kind = 'bluetooth' if 'blue' in word else 'wifi'
-            if kind == 'wifi' and state == 'off':
-                # Turning Wi-Fi off cuts the internet, so ask first.
-                self.pending_radio_off = time.monotonic()
-                return ActionResult(True, 'Turn off Wi-Fi? This will cut the internet. Say yes to confirm or no to cancel.')
-            return ActionResult(True, set_radio(kind, state == 'on'))
+            kind = 'bluetooth' if word.startswith('bl') else 'wifi'
+            return _radio_command(self, kind, state == 'on')
+
+        # A bare "on" or "off" applies to the radio the user talked about last.
+        bare = re.fullmatch(r'(?:please\s+)?(on|off|of)', p)
+        if bare:
+            state = 'off' if bare.group(1) == 'of' else bare.group(1)
+            last = getattr(self, 'last_radio', None)
+            if last and time.monotonic() - last[1] <= RADIO_CONTEXT_SECONDS:
+                return _radio_command(self, last[0], state == 'on')
+            # No recent radio command: Bluetooth is the default.
+            return _radio_command(self, 'bluetooth', state == 'on')
 
         match = re.fullmatch(r'(?:please\s+)?scroll\s+(up|down)(?:\s+(\d+|one|two|three|four|five)\s+times?)?', phrase, re.I)
         if match:
@@ -686,6 +696,16 @@ RADIO_YES = {'yes', 'yeah', 'yep', 'yup', 'ok', 'okay', 'sure', 'confirm',
              'do it', 'go ahead', 'haan', 'ha', 'kar do'}
 RADIO_NO = {'no', 'nope', 'cancel', 'nahi', 'dont', "don't", 'do not', 'keep it on'}
 RADIO_CONFIRM_SECONDS = 30
+RADIO_CONTEXT_SECONDS = 600
+
+
+def _radio_command(self, kind, on):
+    """Turn Wi-Fi or Bluetooth on or off; Wi-Fi off asks for a yes first."""
+    self.last_radio = (kind, time.monotonic())
+    if kind == 'wifi' and not on:
+        self.pending_radio_off = time.monotonic()
+        return ActionResult(True, 'Turn off Wi-Fi? This will cut the internet. Say yes to confirm or no to cancel.')
+    return ActionResult(True, set_radio(kind, on))
 
 
 def _answer_pending_radio(self, phrase):
@@ -695,6 +715,7 @@ def _answer_pending_radio(self, phrase):
         return None
     answer = re.sub(r"[^a-z' ]", '', phrase.lower()).strip()
     if answer in RADIO_YES:
+        self.last_radio = ('wifi', time.monotonic())
         return ActionResult(True, set_radio('wifi', False))
     if answer in RADIO_NO:
         return ActionResult(True, 'Okay, Wi-Fi stays on.')

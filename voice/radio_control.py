@@ -60,6 +60,6 @@ def set_radio(kind: str, on: bool) -> str:
     if "STATUS:Allowed" in output:
         state = "On" if "STATE:On" in output else ("Off" if "STATE:Off" in output else wanted)
         if state == wanted:
-            return f"{label} is {wanted.lower()}."
+            return "Done."
         return f"I asked Windows to turn {label} {wanted.lower()}, but it still shows {state.lower()}."
     return f"Windows did not allow changing {label}."
